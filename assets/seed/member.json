@@ -1,0 +1,11 @@
+{
+  "id": "m_001",
+  "name": "Hania",
+  "photoAsset": "assets/images/avatar.png",
+  "tier": "silver",
+  "totalPoints": 680000,
+  "pointsToNextTier": 500,
+  "tierProgress": 0.72,
+  "notificationCount": 2,
+  "rewardsBadgeCount": 3
+}

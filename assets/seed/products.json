@@ -1,0 +1,8 @@
+[
+  {"id":"p_coconut","code":"JD022123","name":"Coconut Donut","priceMmk":3200,"isNew":true,"discountPercent":null,"imageAsset":"assets/images/coconut.png","imageUrl":null,"description":"Enjoy our scrumptious donuts - soft, sweet, and satisfying in every bite. Choose from classic glazed, rich chocolate, or fun sprinkles. Dive into deliciousness now!","sections":["popular","order_again"]},
+  {"id":"p_strawberry","code":"JD022124","name":"Strawberry Chocolate Donuts","priceMmk":3500,"isNew":false,"discountPercent":null,"imageAsset":"assets/images/strawberry.png","imageUrl":null,"description":"Strawberry glaze with chocolate drizzle.","sections":["popular"]},
+  {"id":"p_dalgona","code":"JD022125","name":"Dalgona Creamy Coffee","priceMmk":4500,"isNew":false,"discountPercent":null,"imageAsset":"assets/images/dalgona.png","imageUrl":null,"description":"Creamy whipped coffee over milk.","sections":["popular","order_again"]},
+  {"id":"p_mistletoe","code":"JD022126","name":"Mistletoe Romance box","priceMmk":18000,"isNew":false,"discountPercent":50,"imageAsset":"assets/images/mistletoe.png","imageUrl":null,"description":"Seasonal box of assorted donuts.","sections":["seasonal"]},
+  {"id":"p_christmas","code":"JD022127","name":"Christmas Mini Family box","priceMmk":22000,"isNew":false,"discountPercent":50,"imageAsset":"assets/images/christmas.png","imageUrl":null,"description":"Family-size festive box.","sections":["seasonal"]},
+  {"id":"p_santa","code":"JD022128","name":"Santa's favorite cookies set","priceMmk":9000,"isNew":false,"discountPercent":20,"imageAsset":"assets/images/santa.png","imageUrl":null,"description":"Cookie set inspired by Santa.","sections":["order_again"]}
+]
