@@ -1,0 +1,109 @@
+{
+  "@@locale": "my",
+  "appTitle": "ဂျေဒိုးနပ်",
+  "onboardingTitle": "အချိန်တိုင်းအတွက် ဒိုးနပ်",
+  "letsGetStarted": "စတင်လိုက်ပါ",
+  "alreadyHaveAccount": "အကောင့်ရှိပြီးပြီလား။",
+  "logIn": "ဝင်ရန်",
+  "continueLabel": "ဆက်လုပ်ရန်",
+  "termsNotice": "By continuing, you acknowledge that you have read and agree to our Terms of Use and Privacy Policy.",
+  "phoneTitle": "ဖုန်းနံပါတ် ထည့်ပါ",
+  "phoneInvalid": "မှန်ကန်သော မြန်မာဖုန်းနံပါတ် ထည့်ပါ",
+  "phoneNotRegistered": "ဤနံပါတ်ကို စာရင်းမသွင်းရသေးပါ။",
+  "registerLink": "စာရင်းသွင်းရန်",
+  "otpTitle": "သင့်နံပါတ်ကို အတည်ပြုပါ",
+  "otpInvalid": "ကုဒ်မှားနေပါသည်။ ထပ်ကြိုးစားပါ။",
+  "otpLocked": "ကြိုးစားမှုများလွန်းပါသည်။ ထပ်ပို့ရန် နှိပ်ပါ။",
+  "nameTitle": "သင့်နာမည် ဘယ်လိုခေါ်ပါသလဲ။",
+  "firstName": "အမည်",
+  "lastName": "မျိုးနွယ်အမည်",
+  "nameRequired": "အမည် ထည့်ရန်လိုပါသည်",
+  "nameInvalid": "အက္ခရာနှင့် နေရာလွတ်သာ အသုံးပြုပါ",
+  "dobTitle": "မွေးသက္ကရာဇ် ထည့်ပါ",
+  "dobInvalid": "မှန်ကန်သော ရက်စွဲ ထည့်ပါ",
+  "dobFuture": "အနာဂတ်ရက်စွဲ မဖြစ်ရပါ",
+  "dobTooYoung": "အသက် အနည်းဆုံး {age} နှစ် ရှိရပါမည်",
+  "@dobTooYoung": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeTitle": "J’Donuts မှ ကြိုဆိုပါသည်",
+  "letsExplore": "စတင်ကြည့်ရှုပါ",
+  "offlineBanner": "အင်တာနက် မရှိပါ။ သိမ်းထားသော အချက်အလက်များကို ပြသနေသည်။",
+  "addToCart": "ခြင်းထဲထည့်ရန်",
+  "whatsThis": "ဒါဘာလဲ။",
+  "logOut": "ထွက်ရန်",
+  "resend": "ထပ်ပို့ရန်",
+  "resendIn": "{time} တွင် ထပ်ပို့ရန်",
+  "@resendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "month": "လ",
+  "day": "ရက်",
+  "year": "နှစ်",
+  "somethingWentWrong": "အမှားတစ်ခု ဖြစ်ပွားခဲ့သည်။ ထပ်ကြိုးစားပါ။",
+  "home": "ပင်မ",
+  "rewards": "ဆုလက်ဆောင်",
+  "settings": "ဆက်တင်",
+  "menu": "မီနူး",
+  "seasonal": "ရာသီအထူး",
+  "popular": "လူကြိုက်များ",
+  "orderAgain": "ထပ်မှာရန်",
+  "shopsNearYou": "အနီးရှိ J’Donut ဆိုင်များ",
+  "newLabel": "အသစ်",
+  "quantity": "အရေအတွက်",
+  "cartAdded": "ခြင်းထဲ ထည့်ပြီးပါပြီ",
+  "noItems": "ပြစရာ မရှိသေးပါ",
+  "earn": "ရယူရန်",
+  "gift": "လက်ဆောင်",
+  "eatMore": "စားလေလေ ရလေလေ",
+  "points": "အမှတ်",
+  "pointsToNext": "နောက်အဆင့်သို့ လိုအပ်သောအမှတ်",
+  "comingSoon": "မကြာမီလာမည်",
+  "retry": "ထပ်ကြိုးစားရန်",
+  "back": "နောက်သို့",
+  "discount": "{percent}% လျှော့",
+  "@discount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardCount": "ဆုလက်ဆောင် ({count})",
+  "@rewardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLabel": "ဖုန်းနံပါတ်",
+  "codeLabel": "အတည်ပြုကုဒ်",
+  "continueWith": "Continue with {provider}",
+  "@continueWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "ပိတ်ရန်",
+  "google": "Google",
+  "apple": "Apple",
+  "facebook": "Facebook",
+  "termsOfUse": "အသုံးပြုမှုစည်းမျဉ်းများ",
+  "privacyPolicy": "ကိုယ်ရေးအချက်အလက် မူဝါဒ",
+  "silver": "ငွေအဆင့်",
+  "gold": "ရွှေအဆင့်",
+  "platinum": "ပလက်တီနမ်အဆင့်",
+  "currentTier": "လက်ရှိအဆင့်",
+  "wallet": "ပိုက်ဆံအိတ်"
+}

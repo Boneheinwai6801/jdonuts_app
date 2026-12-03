@@ -7,9 +7,9 @@ import 'package:jdonuts_app/features/auth/domain/validators/otp_validator.dart';
 import 'package:jdonuts_app/features/auth/domain/validators/phone_validator.dart';
 
 ValidationCode? codeOf<T>(Result<T> r) => switch (r) {
-      Err<T>(failure: final ValidationFailure f) => f.code,
-      _ => null,
-    };
+  Err<T>(failure: final ValidationFailure f) => f.code,
+  _ => null,
+};
 
 void main() {
   group('validatePhone', () {
@@ -62,10 +62,7 @@ void main() {
       expect(codeOf(validateFirstName('Ye2')), ValidationCode.nameInvalid);
     });
     test('rejects names longer than 50 characters', () {
-      expect(
-        codeOf(validateFirstName('a' * 51)),
-        ValidationCode.nameInvalid,
-      );
+      expect(codeOf(validateFirstName('a' * 51)), ValidationCode.nameInvalid);
     });
     test('last name may be empty', () {
       expect(validateLastName('').isSuccess, isTrue);

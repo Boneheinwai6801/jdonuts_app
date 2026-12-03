@@ -1,5 +1,5 @@
-import '../../../../core/result/failure.dart';
-import '../../../../core/result/result.dart';
+import 'package:jdonuts_app/core/result/failure.dart';
+import 'package:jdonuts_app/core/result/result.dart';
 
 const int minimumAgeYears = 13;
 const int earliestYear = 1900;
@@ -30,7 +30,8 @@ Result<DateTime> validateDateOfBirth({
 
 int _ageOn(DateTime today, DateTime birth) {
   var age = today.year - birth.year;
-  final hadBirthday = today.month > birth.month ||
+  final hadBirthday =
+      today.month > birth.month ||
       (today.month == birth.month && today.day >= birth.day);
   if (!hadBirthday) age--;
   return age;

@@ -1,5 +1,5 @@
-import '../../../../core/result/failure.dart';
-import '../../../../core/result/result.dart';
+import 'package:jdonuts_app/core/result/failure.dart';
+import 'package:jdonuts_app/core/result/result.dart';
 
 const int maxNameLength = 50;
 // Letters + combining marks (Myanmar vowel signs are marks) + spaces. No digits.

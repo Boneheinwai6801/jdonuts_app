@@ -1,4 +1,4 @@
-import '../../../core/result/result.dart';
+import 'package:jdonuts_app/core/result/result.dart';
 
 /// The UI only knows this interface. A real API can replace the fake
 /// implementation without touching presentation code.
@@ -16,6 +16,6 @@ abstract interface class AuthRepository {
     required DateTime dateOfBirth,
   });
   Future<Result<void>> logIn(String phoneE164);
-  Future<bool> hasActiveSession();
-  Future<void> logOut();
+  Future<Result<bool>> hasActiveSession();
+  Future<Result<void>> logOut();
 }

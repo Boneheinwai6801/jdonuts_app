@@ -1,0 +1,147 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+part 'app_database.g.dart';
+
+class Members extends Table {
+  TextColumn get id => text()();
+  TextColumn get payload => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Products extends Table {
+  TextColumn get id => text()();
+  TextColumn get payload => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Banners extends Table {
+  TextColumn get id => text()();
+  TextColumn get payload => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Shops extends Table {
+  TextColumn get id => text()();
+  TextColumn get payload => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Challenges extends Table {
+  TextColumn get id => text()();
+  TextColumn get payload => text()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CartItems extends Table {
+  TextColumn get id => text()();
+  IntColumn get quantity => integer()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DriftDatabase(
+  tables: [Members, Products, Banners, Shops, Challenges, CartItems],
+)
+class AppDatabase extends _$AppDatabase {
+  new() : super(driftDatabase(name: 'jdonuts'));
+  new forTesting(super.e);
+  @override
+  int get schemaVersion => 1;
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {},
+  );
+
+  Future<void> seed({bool refresh = false}) async {
+    final files = ['member', 'products', 'banners', 'shops', 'challenges'];
+    final values = await Future.wait(
+      files.map(
+        (name) async =>
+            jsonDecode(await rootBundle.loadString('assets/seed/$name.json')),
+      ),
+    );
+    await transaction(() async {
+      for (var i = 0; i < files.length; i++) {
+        final table = i == 0 ? 'members' : files[i];
+        final count = await customSelect('SELECT COUNT(*) AS n FROM $table')
+            .getSingle();
+        if (!refresh && count.read<int>('n') != 0) continue;
+        final rows = values[i] is List
+            ? values[i] as List<dynamic>
+            : [values[i]];
+        for (final row in rows) {
+          final map = row as Map<String, dynamic>;
+          await customStatement(
+            'INSERT INTO $table (id, payload) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload',
+            [map['id'], jsonEncode(map)],
+          );
+        }
+      }
+    });
+    if (refresh) {
+      markTablesUpdated({members, products, banners, shops, challenges});
+    }
+  }
+
+  Stream<List<Map<String, dynamic>>> watchRecords(String table) {
+    // Drift tables have different generated types.
+    // ignore: omit_local_variable_types
+    final Set<ResultSetImplementation<dynamic, dynamic>> watched =
+        switch (table) {
+          'members' => {members},
+          'products' => {products},
+          'banners' => {banners},
+          'shops' => {shops},
+          'challenges' => {challenges},
+          _ => throw ArgumentError.value(table),
+        };
+    return customSelect(
+      'SELECT payload FROM $table',
+      readsFrom: watched,
+    ).watch().map(
+      (rows) => rows
+          .map(
+            (row) =>
+                jsonDecode(row.read<String>('payload')) as Map<String, dynamic>,
+          )
+          .toList(),
+    );
+  }
+
+  Future<void> addToCart(String id, int quantity) => customStatement(
+    'INSERT INTO cart_items (id, quantity) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET quantity = quantity + excluded.quantity',
+    [id, quantity],
+  );
+}
+
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final db = AppDatabase();
+  ref.onDispose(db.close);
+  return db;
+});
+final seededDatabaseProvider = FutureProvider<AppDatabase>((ref) async {
+  final db = ref.watch(databaseProvider);
+  await db.seed();
+  return db;
+});
+// Riverpod does not expose the family type from its public API.
+// ignore: specify_nonobvious_property_types
+final recordsProvider =
+    StreamProvider.family<List<Map<String, dynamic>>, String>((
+      ref,
+      table,
+    ) async* {
+      final db = await ref.watch(seededDatabaseProvider.future);
+      yield* db.watchRecords(table);
+    });

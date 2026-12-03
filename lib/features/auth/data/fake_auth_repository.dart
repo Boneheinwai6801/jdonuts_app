@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import '../../../core/result/failure.dart';
-import '../../../core/result/result.dart';
-import '../domain/auth_repository.dart';
-import '../domain/validators/otp_validator.dart';
-import 'fake_auth_constants.dart';
-import 'session_store.dart';
+import 'package:jdonuts_app/core/result/failure.dart';
+import 'package:jdonuts_app/core/result/result.dart';
+import 'package:jdonuts_app/features/auth/data/fake_auth_constants.dart';
+import 'package:jdonuts_app/features/auth/data/session_store.dart';
+import 'package:jdonuts_app/features/auth/domain/auth_repository.dart';
+import 'package:jdonuts_app/features/auth/domain/validators/otp_validator.dart';
 
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository(this.store, {this.delay = fakeNetworkDelay});
+  new(this.store, {this.delay = fakeNetworkDelay});
   final SessionStore store;
   final Duration delay;
   static const _sessionKey = 'session';
@@ -25,7 +25,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<Result<bool>> isPhoneRegistered(String phoneE164) async {
     try {
       return Success((await _users()).containsKey(phoneE164));
-    } catch (error) {
+    } on Exception catch (error) {
       return Err(StorageFailure(error.toString()));
     }
   }
@@ -39,40 +39,63 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Result<void>> verifyOtp({required String phoneE164, required String code}) async {
+  Future<Result<void>> verifyOtp({
+    required String phoneE164,
+    required String code,
+  }) async {
     await Future<void>.delayed(delay);
     final attempts = _attempts[phoneE164];
-    if (attempts == null) return const Err(AuthFailure(AuthFailureReason.unknown));
-    if (attempts >= maxOtpAttempts) return const Err(AuthFailure(AuthFailureReason.otpLocked));
+    if (attempts == null) {
+      return const Err(AuthFailure(AuthFailureReason.unknown));
+    }
+    if (attempts >= maxOtpAttempts) {
+      return const Err(AuthFailure(AuthFailureReason.otpLocked));
+    }
     if (code != fakeOtpCode) {
       _attempts[phoneE164] = attempts + 1;
-      return Err(AuthFailure(attempts + 1 >= maxOtpAttempts
-          ? AuthFailureReason.otpLocked : AuthFailureReason.wrongOtp));
+      return Err(
+        AuthFailure(
+          attempts + 1 >= maxOtpAttempts
+              ? AuthFailureReason.otpLocked
+              : AuthFailureReason.wrongOtp,
+        ),
+      );
     }
     _verified.add(phoneE164);
     return const Success(null);
   }
 
   @override
-  Future<Result<void>> register({required String phoneE164, required String firstName,
-      required String lastName, required DateTime dateOfBirth}) async {
-    if (!_verified.contains(phoneE164)) return const Err(AuthFailure(AuthFailureReason.unknown));
+  Future<Result<void>> register({
+    required String phoneE164,
+    required String firstName,
+    required String lastName,
+    required DateTime dateOfBirth,
+  }) async {
+    if (!_verified.contains(phoneE164)) {
+      return const Err(AuthFailure(AuthFailureReason.unknown));
+    }
     try {
       final users = await _users();
-      users[phoneE164] = {'firstName': firstName, 'lastName': lastName,
-        'dateOfBirth': dateOfBirth.toIso8601String()};
+      users[phoneE164] = {
+        'firstName': firstName,
+        'lastName': lastName,
+        'dateOfBirth': dateOfBirth.toIso8601String(),
+      };
       await store.write(_usersKey, jsonEncode(users));
       await store.write(_sessionKey, phoneE164);
       _verified.remove(phoneE164);
       return const Success(null);
-    } catch (error) {
+    } on Exception catch (error) {
       return Err(StorageFailure(error.toString()));
     }
   }
 
   @override
   Future<Result<void>> logIn(String phoneE164) async {
-    if (!_verified.contains(phoneE164)) return const Err(AuthFailure(AuthFailureReason.unknown));
+    if (!_verified.contains(phoneE164)) {
+      return const Err(AuthFailure(AuthFailureReason.unknown));
+    }
     try {
       if (!(await _users()).containsKey(phoneE164)) {
         return const Err(AuthFailure(AuthFailureReason.phoneNotRegistered));
@@ -80,13 +103,27 @@ class FakeAuthRepository implements AuthRepository {
       await store.write(_sessionKey, phoneE164);
       _verified.remove(phoneE164);
       return const Success(null);
-    } catch (error) {
+    } on Exception catch (error) {
       return Err(StorageFailure(error.toString()));
     }
   }
 
   @override
-  Future<bool> hasActiveSession() async => await store.read(_sessionKey) != null;
+  Future<Result<bool>> hasActiveSession() async {
+    try {
+      return Success(await store.read(_sessionKey) != null);
+    } on Exception catch (error) {
+      return Err(StorageFailure(error.toString()));
+    }
+  }
+
   @override
-  Future<void> logOut() => store.delete(_sessionKey);
+  Future<Result<void>> logOut() async {
+    try {
+      await store.delete(_sessionKey);
+      return const Success(null);
+    } on Exception catch (error) {
+      return Err(StorageFailure(error.toString()));
+    }
+  }
 }

@@ -23,11 +23,87 @@
   "dobInvalid": "Enter a real date",
   "dobFuture": "Date can't be in the future",
   "dobTooYoung": "You must be at least {age} years old",
-  "@dobTooYoung": { "placeholders": { "age": { "type": "int" } } },
+  "@dobTooYoung": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "welcomeTitle": "Welcome to the world of J'donuts",
   "letsExplore": "Let's explore",
   "offlineBanner": "You're offline. Showing saved data.",
   "addToCart": "Add to cart",
   "whatsThis": "What's this?",
-  "logOut": "Log out"
+  "logOut": "Log out",
+  "resend": "Resend",
+  "resendIn": "Resend in {time}",
+  "@resendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "month": "Month",
+  "day": "Day",
+  "year": "Year",
+  "somethingWentWrong": "Something went wrong. Please try again.",
+  "home": "Home",
+  "rewards": "Rewards",
+  "settings": "Settings",
+  "menu": "Menu",
+  "seasonal": "Seasonal specials",
+  "popular": "Popular",
+  "orderAgain": "Order again",
+  "shopsNearYou": "J’Donut shops near you",
+  "newLabel": "New",
+  "quantity": "Quantity",
+  "cartAdded": "Added to cart",
+  "noItems": "Nothing here yet",
+  "earn": "Earn",
+  "gift": "Gift",
+  "eatMore": "Eat more earn more",
+  "points": "points",
+  "pointsToNext": "points to next tier",
+  "comingSoon": "Coming soon",
+  "retry": "Retry",
+  "back": "Back",
+  "discount": "{percent}% off",
+  "@discount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardCount": "Rewards ({count})",
+  "@rewardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneLabel": "Phone number",
+  "codeLabel": "Verification code",
+  "continueWith": "Continue with {provider}",
+  "@continueWith": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "Close",
+  "google": "Google",
+  "apple": "Apple",
+  "facebook": "Facebook",
+  "termsOfUse": "Terms of Use",
+  "privacyPolicy": "Privacy Policy",
+  "silver": "Silver",
+  "gold": "Gold",
+  "platinum": "Platinum",
+  "currentTier": "Current tier",
+  "wallet": "Wallet"
 }

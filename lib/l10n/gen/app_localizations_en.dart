@@ -98,4 +98,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logOut => 'Log out';
+
+  @override
+  String get resend => 'Resend';
+
+  @override
+  String resendIn(String time) {
+    return 'Resend in $time';
+  }
+
+  @override
+  String get month => 'Month';
+
+  @override
+  String get day => 'Day';
+
+  @override
+  String get year => 'Year';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong. Please try again.';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get rewards => 'Rewards';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get seasonal => 'Seasonal specials';
+
+  @override
+  String get popular => 'Popular';
+
+  @override
+  String get orderAgain => 'Order again';
+
+  @override
+  String get shopsNearYou => 'J’Donut shops near you';
+
+  @override
+  String get newLabel => 'New';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get cartAdded => 'Added to cart';
+
+  @override
+  String get noItems => 'Nothing here yet';
+
+  @override
+  String get earn => 'Earn';
+
+  @override
+  String get gift => 'Gift';
+
+  @override
+  String get eatMore => 'Eat more earn more';
+
+  @override
+  String get points => 'points';
+
+  @override
+  String get pointsToNext => 'points to next tier';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String discount(int percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String rewardCount(int count) {
+    return 'Rewards ($count)';
+  }
+
+  @override
+  String get phoneLabel => 'Phone number';
+
+  @override
+  String get codeLabel => 'Verification code';
+
+  @override
+  String continueWith(String provider) {
+    return 'Continue with $provider';
+  }
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get google => 'Google';
+
+  @override
+  String get apple => 'Apple';
+
+  @override
+  String get facebook => 'Facebook';
+
+  @override
+  String get termsOfUse => 'Terms of Use';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get silver => 'Silver';
+
+  @override
+  String get gold => 'Gold';
+
+  @override
+  String get platinum => 'Platinum';
+
+  @override
+  String get currentTier => 'Current tier';
+
+  @override
+  String get wallet => 'Wallet';
 }

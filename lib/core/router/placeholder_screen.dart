@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Temporary screen used until each real screen is built.
 class PlaceholderScreen extends StatelessWidget {
-  const PlaceholderScreen(this.title, {super.key});
+  const new(this.title, {super.key});
   final String title;
 
   @override

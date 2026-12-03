@@ -12,6 +12,9 @@ abstract final class AppColors {
   static const Color homeBackground = Color(0xFFEAF0F0);
   static const Color disabled = Color(0xFFE6E6E6);
   static const Color error = Color(0xFFD93B3B);
+  static const Color silver = Color(0xFF9AA3AD);
+  static const Color gold = Color(0xFFD5A83E);
+  static const Color platinum = Color(0xFF74B8CD);
   static const Color success = Color(0xFF4CAF50);
 
   static const LinearGradient registrationBackground = LinearGradient(

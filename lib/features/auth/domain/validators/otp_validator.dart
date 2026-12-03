@@ -1,5 +1,5 @@
-import '../../../../core/result/failure.dart';
-import '../../../../core/result/result.dart';
+import 'package:jdonuts_app/core/result/failure.dart';
+import 'package:jdonuts_app/core/result/result.dart';
 
 const int otpLength = 6;
 const int maxOtpAttempts = 3;

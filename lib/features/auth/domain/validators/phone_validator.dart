@@ -1,5 +1,5 @@
-import '../../../../core/result/failure.dart';
-import '../../../../core/result/result.dart';
+import 'package:jdonuts_app/core/result/failure.dart';
+import 'package:jdonuts_app/core/result/result.dart';
 
 const String myanmarDialCode = '+95';
 final RegExp _separators = RegExp(r'[\s\-]');

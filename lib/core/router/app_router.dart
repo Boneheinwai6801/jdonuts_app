@@ -1,9 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../features/auth/data/auth_providers.dart';
-import 'placeholder_screen.dart';
-import 'routes.dart';
+import 'package:jdonuts_app/core/motion/app_motion.dart';
+import 'package:jdonuts_app/core/router/routes.dart';
+import 'package:jdonuts_app/features/auth/data/auth_providers.dart';
+import 'package:jdonuts_app/features/auth/presentation/auth_screens.dart';
+import 'package:jdonuts_app/features/auth/presentation/onboarding_screen.dart';
+import 'package:jdonuts_app/features/auth/presentation/welcome_screen.dart';
+import 'package:jdonuts_app/features/catalog/presentation/home_screen.dart';
+import 'package:jdonuts_app/features/catalog/presentation/product_screen.dart';
+import 'package:jdonuts_app/features/rewards/presentation/rewards_screen.dart';
+import 'package:material_ui/material_ui.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.watch(sessionProvider);
@@ -13,53 +19,83 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final loggedIn = session.loggedIn;
       if (loggedIn == null) return null;
       final path = state.uri.path;
-      final protected = path == AppRoutes.home || path == AppRoutes.rewards ||
+      final protected =
+          path == AppRoutes.home ||
+          path == AppRoutes.rewards ||
+          path == '/settings' ||
           path.startsWith('/product/');
       if (!loggedIn && protected) return AppRoutes.onboarding;
-      if (loggedIn && !protected && path != AppRoutes.welcome) return AppRoutes.home;
+      if (loggedIn && path == AppRoutes.onboarding) {
+        return AppRoutes.home;
+      }
       return null;
     },
     initialLocation: AppRoutes.onboarding,
     routes: [
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (_, __) => const PlaceholderScreen('Onboarding'),
+        builder: (_, _) => const OnboardingScreen(),
       ),
       GoRoute(
         path: AppRoutes.phone,
-        builder: (_, __) => const PlaceholderScreen('Phone'),
+        pageBuilder: (context, state) =>
+            _authPage(context, state, const AuthStepScreen(step: 1)),
       ),
       GoRoute(
         path: AppRoutes.otp,
-        builder: (_, __) => const PlaceholderScreen('OTP'),
+        pageBuilder: (context, state) =>
+            _authPage(context, state, const AuthStepScreen(step: 2)),
       ),
       GoRoute(
         path: AppRoutes.name,
-        builder: (_, __) => const PlaceholderScreen('Name'),
+        pageBuilder: (context, state) =>
+            _authPage(context, state, const AuthStepScreen(step: 3)),
       ),
       GoRoute(
         path: AppRoutes.dob,
-        builder: (_, __) => const PlaceholderScreen('Date of birth'),
+        pageBuilder: (context, state) =>
+            _authPage(context, state, const AuthStepScreen(step: 4)),
       ),
       GoRoute(
         path: AppRoutes.welcome,
-        builder: (_, __) => const PlaceholderScreen('Welcome'),
+        builder: (_, _) => const WelcomeScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.home,
-        builder: (_, __) => const PlaceholderScreen('Home'),
-      ),
+      GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen()),
       GoRoute(
         path: AppRoutes.rewards,
-        builder: (_, __) => const PlaceholderScreen('Rewards'),
+        builder: (_, _) => const RewardsScreen(),
       ),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(
         path: AppRoutes.product,
-        builder: (_, state) =>
-            PlaceholderScreen('Product ${state.pathParameters['id']}'),
+        builder: (_, state) => ProductScreen(
+          id: state.pathParameters['id']!,
+          heroTag: state.extra as String?,
+        ),
       ),
     ],
   );
   ref.onDispose(router.dispose);
   return router;
 });
+
+CustomTransitionPage<void> _authPage(
+  BuildContext context,
+  GoRouterState state,
+  Widget child,
+) => CustomTransitionPage<void>(
+  key: state.pageKey,
+  transitionDuration: AppMotion.resolve(context, AppMotion.medium),
+  reverseTransitionDuration: AppMotion.resolve(context, AppMotion.medium),
+  child: child,
+  transitionsBuilder: (context, animation, secondary, child) => FadeTransition(
+    opacity: animation,
+    child: SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(.08, 0),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: animation, curve: AppMotion.enter)),
+      child: child,
+    ),
+  ),
+);

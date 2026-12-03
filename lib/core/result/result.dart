@@ -1,8 +1,8 @@
-import 'failure.dart';
+import 'package:jdonuts_app/core/result/failure.dart';
 
 /// Typed success/failure value. Repositories return this instead of throwing.
 sealed class Result<T> {
-  const Result();
+  const new();
 
   R when<R>({
     required R Function(T value) success,
@@ -19,11 +19,11 @@ sealed class Result<T> {
 }
 
 final class Success<T> extends Result<T> {
-  const Success(this.value);
+  const new(this.value);
   final T value;
 }
 
 final class Err<T> extends Result<T> {
-  const Err(this.failure);
+  const new(this.failure);
   final Failure failure;
 }

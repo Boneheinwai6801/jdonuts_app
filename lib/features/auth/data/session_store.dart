@@ -7,7 +7,7 @@ abstract interface class SessionStore {
 }
 
 class SecureSessionStore implements SessionStore {
-  const SecureSessionStore(this.storage);
+  const new(this.storage);
   final FlutterSecureStorage storage;
 
   @override

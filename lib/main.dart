@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'app.dart';
+import 'package:jdonuts_app/app.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

@@ -12,26 +12,26 @@ enum ValidationCode {
 }
 
 sealed class Failure {
-  const Failure();
+  const new();
 }
 
 final class ValidationFailure extends Failure {
-  const ValidationFailure(this.code);
+  const new(this.code);
   final ValidationCode code;
 }
 
 final class NetworkFailure extends Failure {
-  const NetworkFailure([this.message]);
+  const new([this.message]);
   final String? message;
 }
 
 final class StorageFailure extends Failure {
-  const StorageFailure([this.message]);
+  const new([this.message]);
   final String? message;
 }
 
 final class AuthFailure extends Failure {
-  const AuthFailure(this.reason);
+  const new(this.reason);
   final AuthFailureReason reason;
 }
 
