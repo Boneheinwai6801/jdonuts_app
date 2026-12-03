@@ -105,5 +105,26 @@
   "gold": "ရွှေအဆင့်",
   "platinum": "ပလက်တီနမ်အဆင့်",
   "currentTier": "လက်ရှိအဆင့်",
-  "wallet": "ပိုက်ဆံအိတ်"
+  "wallet": "ပိုက်ဆံအိတ်",
+  "tierProgress": "နောက်အဆင့်သို့ {amount} မှတ် လိုအပ်သည်",
+  "@tierProgress": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nearbyShopsCount": "သင့်အနီးတွင် J’Donut ဆိုင် {count} ဆိုင်ရှိသည်။",
+  "@nearbyShopsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreNow": "ကြည့်ရှုရန်",
+  "orderOnline": "အွန်လိုင်း မှာယူရန်",
+  "seasonalPromotions": "ရာသီအလိုက် အထူးအစီအစဉ်များ",
+  "seasonalHomeTitle": "ရာသီအထူး💕",
+  "popularHomeTitle": "လူကြိုက်များ 🔥"
 }

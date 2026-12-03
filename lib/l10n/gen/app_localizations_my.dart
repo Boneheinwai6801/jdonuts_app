@@ -233,4 +233,29 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get wallet => 'ပိုက်ဆံအိတ်';
+
+  @override
+  String tierProgress(String amount) {
+    return 'နောက်အဆင့်သို့ $amount မှတ် လိုအပ်သည်';
+  }
+
+  @override
+  String nearbyShopsCount(int count) {
+    return 'သင့်အနီးတွင် J’Donut ဆိုင် $count ဆိုင်ရှိသည်။';
+  }
+
+  @override
+  String get exploreNow => 'ကြည့်ရှုရန်';
+
+  @override
+  String get orderOnline => 'အွန်လိုင်း မှာယူရန်';
+
+  @override
+  String get seasonalPromotions => 'ရာသီအလိုက် အထူးအစီအစဉ်များ';
+
+  @override
+  String get seasonalHomeTitle => 'ရာသီအထူး💕';
+
+  @override
+  String get popularHomeTitle => 'လူကြိုက်များ 🔥';
 }

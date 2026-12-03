@@ -42,6 +42,13 @@ class Challenges extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+class SeedRevisions extends Table {
+  TextColumn get id => text()();
+  IntColumn get revision => integer()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 class CartItems extends Table {
   TextColumn get id => text()();
   IntColumn get quantity => integer()();
@@ -50,17 +57,27 @@ class CartItems extends Table {
 }
 
 @DriftDatabase(
-  tables: [Members, Products, Banners, Shops, Challenges, CartItems],
+  tables: [
+    Members,
+    Products,
+    Banners,
+    Shops,
+    Challenges,
+    CartItems,
+    SeedRevisions,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   new() : super(driftDatabase(name: 'jdonuts'));
   new forTesting(super.e);
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
-    onUpgrade: (m, from, to) async {},
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(seedRevisions);
+    },
   );
 
   Future<void> seed({bool refresh = false}) async {
@@ -72,25 +89,66 @@ class AppDatabase extends _$AppDatabase {
       ),
     );
     await transaction(() async {
+      final revision = await customSelect(
+        "SELECT revision FROM seed_revisions WHERE id = 'catalog'",
+      ).getSingleOrNull();
+      final needsCatalogUpdate =
+          revision == null || revision.read<int>('revision') < 2;
       for (var i = 0; i < files.length; i++) {
         final table = i == 0 ? 'members' : files[i];
         final count = await customSelect('SELECT COUNT(*) AS n FROM $table')
             .getSingle();
-        if (!refresh && count.read<int>('n') != 0) continue;
         final rows = values[i] is List
             ? values[i] as List<dynamic>
             : [values[i]];
-        for (final row in rows) {
-          final map = row as Map<String, dynamic>;
-          await customStatement(
-            'INSERT INTO $table (id, payload) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload',
-            [map['id'], jsonEncode(map)],
-          );
+        if ((refresh && table != 'members') || count.read<int>('n') == 0) {
+          for (final row in rows) {
+            await _writeSeedRow(table, row as Map<String, dynamic>);
+          }
+        } else if (needsCatalogUpdate &&
+            (table == 'products' || table == 'banners' || table == 'shops')) {
+          for (final row in rows) {
+            await _mergeCatalogRow(table, row as Map<String, dynamic>);
+          }
         }
       }
+      await customStatement(
+        "INSERT INTO seed_revisions (id, revision) VALUES ('catalog', 2) ON CONFLICT(id) DO UPDATE SET revision = excluded.revision",
+      );
     });
-    if (refresh) {
-      markTablesUpdated({members, products, banners, shops, challenges});
+    markTablesUpdated({members, products, banners, shops, challenges});
+  }
+
+  Future<void> _writeSeedRow(
+    String table,
+    Map<String, dynamic> row,
+  ) => customStatement(
+    'INSERT INTO $table (id, payload) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload',
+    [row['id'], jsonEncode(row)],
+  );
+
+  Future<void> _mergeCatalogRow(String table, Map<String, dynamic> seed) async {
+    final existing = await customSelect(
+      'SELECT payload FROM $table WHERE id = ?',
+      variables: [Variable.withString(seed['id'] as String)],
+    ).getSingleOrNull();
+    if (existing == null) {
+      await _writeSeedRow(table, seed);
+      return;
+    }
+    final current =
+        jsonDecode(existing.read<String>('payload')) as Map<String, dynamic>;
+    final legacy = seed['legacyImageAsset'];
+    if (legacy != null &&
+        current['imageAsset'] == legacy &&
+        current['imageUrl'] == null) {
+      current['imageAsset'] = seed['imageAsset'];
+      current['imageUrl'] = seed['imageUrl'];
+      if (table == 'banners') {
+        current['title'] = seed['title'];
+        current['tag'] = seed['tag'];
+      }
+      await _writeSeedRow(table, current);
     }
   }
 

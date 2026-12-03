@@ -59,10 +59,12 @@ void main() {
     await tester.tap(find.text("Let's explore"));
     for (var attempt = 0; attempt < 100; attempt++) {
       await tester.pump(const Duration(milliseconds: 200));
-      if (find.text('Mistletoe Romance box').evaluate().isNotEmpty) break;
+      if (find.text('Monster Black Flake').evaluate().isNotEmpty) break;
     }
-    expect(find.text('Seasonal specials'), findsOneWidget);
-    await tester.tap(find.text('Mistletoe Romance box'));
+    expect(find.text('Seasonal specials💕'), findsOneWidget);
+    await tester.ensureVisible(find.text('Monster Black Flake').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Monster Black Flake').first);
     await tester.pumpAndSettle();
     expect(find.text("What's this?"), findsOneWidget);
   });

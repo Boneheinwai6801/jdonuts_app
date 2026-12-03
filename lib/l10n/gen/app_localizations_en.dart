@@ -232,4 +232,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wallet => 'Wallet';
+
+  @override
+  String tierProgress(String amount) {
+    return '$amount points to next tier';
+  }
+
+  @override
+  String nearbyShopsCount(int count) {
+    return 'There are $count J’Donut shops near you.';
+  }
+
+  @override
+  String get exploreNow => 'Explore now';
+
+  @override
+  String get orderOnline => 'Order online';
+
+  @override
+  String get seasonalPromotions => 'Seasonal, Promotion Products';
+
+  @override
+  String get seasonalHomeTitle => 'Seasonal specials💕';
+
+  @override
+  String get popularHomeTitle => 'Popular 🔥';
 }

@@ -8,11 +8,12 @@ import 'package:jdonuts_app/core/network/connectivity_service.dart';
 import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
-import 'package:jdonuts_app/core/theme/app_typography.dart';
 import 'package:jdonuts_app/core/widgets/entrance.dart';
 import 'package:jdonuts_app/features/auth/data/auth_providers.dart';
 import 'package:jdonuts_app/features/catalog/presentation/bottom_navigation.dart';
 import 'package:jdonuts_app/features/catalog/presentation/catalog_widgets.dart';
+import 'package:jdonuts_app/features/catalog/presentation/home_header.dart';
+import 'package:jdonuts_app/features/catalog/presentation/shops_section.dart';
 import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
@@ -40,6 +41,9 @@ class MainScaffold extends ConsumerWidget {
       }
     });
     return Scaffold(
+      backgroundColor: index == 0
+          ? AppColors.homeSky
+          : AppColors.homeBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -109,97 +113,101 @@ class HomeScreen extends ConsumerWidget {
           }
         },
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            RecordView(
-              table: 'members',
-              builder: (members) => members.isEmpty
-                  ? Text(l.noItems)
-                  : ListTile(
-                      leading: CircleAvatar(
-                        child: CatalogImage(record: members.first),
-                      ),
-                      title: Text(
-                        members.first['name'] as String,
-                        style: AppTypography.title,
-                      ),
-                      subtitle: Text(
-                        '${members.first['tier']} · ${members.first['pointsToNextTier']} ${l.pointsToNext}',
-                      ),
-                      trailing: Badge(
-                        label: Text('${members.first['notificationCount']}'),
-                        child: const Icon(Icons.notifications_outlined),
-                      ),
+            ColoredBox(
+              color: AppColors.homeSky,
+              child: Column(
+                children: [
+                  RecordView(
+                    table: 'members',
+                    builder: (members) => members.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.all(AppSpacing.lg),
+                            child: Text(l.noItems),
+                          )
+                        : MemberHeader(member: members.first),
+                  ),
+                  Entrance(
+                    begin: .1,
+                    end: .65,
+                    child: RecordView(
+                      table: 'banners',
+                      builder: (banners) => BannerCarousel(banners: banners),
                     ),
-            ),
-            Entrance(
-              begin: .1,
-              end: .65,
-              child: RecordView(
-                table: 'banners',
-                builder: (banners) => BannerCarousel(banners: banners),
+                  ),
+                ],
               ),
             ),
-            for (final entry in [
-              ('seasonal', l.seasonal),
-              ('popular', l.popular),
-              ('order_again', l.orderAgain),
-            ].indexed)
-              Entrance(
-                begin: .2 + entry.$1 * .12,
-                end: .65 + entry.$1 * .12,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SectionHeader(entry.$2.$2),
-                    RecordView(
-                      table: 'products',
-                      builder: (products) {
-                        final filtered = products
-                            .where(
-                              (p) => (p['sections'] as List<dynamic>).contains(
-                                entry.$2.$1,
-                              ),
-                            )
-                            .toList();
-                        return filtered.isEmpty
-                            ? Text(l.noItems)
-                            : SizedBox(
-                                height: AppSpacing.xl * 8,
-                                child: ListView(
+            ColoredBox(
+              color: AppColors.homeBackground,
+              child: Column(
+                children: [
+                  for (final entry in [
+                    ('seasonal', l.seasonalHomeTitle),
+                    ('popular', l.popularHomeTitle),
+                    ('order_again', l.orderAgain),
+                    ('promotions', l.seasonalPromotions),
+                  ].indexed)
+                    Entrance(
+                      begin: .2 + entry.$1 * .12,
+                      end: (.65 + entry.$1 * .12).clamp(0.0, 1.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SectionHeader(entry.$2.$2, showChevron: true),
+                          RecordView(
+                            table: 'products',
+                            builder: (products) {
+                              final filtered =
+                                  products
+                                      .where(
+                                        (p) => (p['sections'] as List<dynamic>)
+                                            .contains(entry.$2.$1),
+                                      )
+                                      .toList()
+                                    ..sort(
+                                      (a, b) =>
+                                          ((a['sortOrder'] as int?) ?? 1000)
+                                              .compareTo(
+                                                (b['sortOrder'] as int?) ??
+                                                    1000,
+                                              ),
+                                    );
+                              if (filtered.isEmpty) {
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.screenPadding,
+                                  ),
+                                  child: Text(l.noItems),
+                                );
+                              }
+                              return SizedBox(
+                                height: AppSpacing.productRowHeight,
+                                child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
-                                  children: [
-                                    for (final product in filtered)
-                                      ProductTile(
-                                        product: product,
-                                        section: entry.$2.$1,
-                                      ),
-                                  ],
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.screenPadding,
+                                  ),
+                                  itemCount: filtered.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(width: AppSpacing.md),
+                                  itemBuilder: (context, index) => ProductTile(
+                                    product: filtered[index],
+                                    section: entry.$2.$1,
+                                  ),
                                 ),
                               );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            SectionHeader(l.shopsNearYou),
-            RecordView(
-              table: 'shops',
-              builder: (shops) => Column(
-                children: [
-                  for (final shop in shops)
-                    Card(
-                      child: ListTile(
-                        leading: SizedBox(
-                          width: AppSpacing.xl * 2,
-                          child: CatalogImage(record: shop),
-                        ),
-                        title: Text(shop['name'] as String),
-                        subtitle: Text(shop['address'] as String),
+                            },
+                          ),
+                        ],
                       ),
                     ),
                 ],
               ),
+            ),
+            RecordView(
+              table: 'shops',
+              builder: (shops) => ShopsSection(shops: shops),
             ),
           ],
         ),
@@ -235,72 +243,6 @@ class SettingsScreen extends ConsumerWidget {
             }
           },
         ),
-      ],
-    ),
-  );
-}
-
-class BannerCarousel extends StatefulWidget {
-  const new({required this.banners, super.key});
-  final List<Map<String, dynamic>> banners;
-  @override
-  State<BannerCarousel> createState() => _BannerCarouselState();
-}
-
-class _BannerCarouselState extends State<BannerCarousel> {
-  final controller = PageController();
-  Timer? timer;
-  int page = 0;
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    timer?.cancel();
-    if (!MediaQuery.disableAnimationsOf(context) && widget.banners.length > 1) {
-      timer = Timer.periodic(AppMotion.bannerAutoPlay, (_) {
-        if (!controller.hasClients) return;
-        page = (page + 1) % widget.banners.length;
-        controller.animateToPage(
-          page,
-          duration: AppMotion.medium,
-          curve: AppMotion.enter,
-        );
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: AppSpacing.xl * 5,
-    child: PageView(
-      controller: controller,
-      onPageChanged: (value) => page = value,
-      children: [
-        for (final banner in widget.banners)
-          Card(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                CatalogImage(record: banner),
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      banner['title'] as String,
-                      style: AppTypography.title,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
       ],
     ),
   );

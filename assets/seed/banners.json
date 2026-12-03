@@ -1,4 +1,18 @@
 [
-  {"id":"b_1","title":"We are now at Central Boulevard","tag":"New shop","imageAsset":"assets/images/banner1.png","imageUrl":null},
-  {"id":"b_2","title":"Hot new flavours","tag":"50% off","imageAsset":"assets/images/banner2.png","imageUrl":null}
+  {
+    "id": "b_1",
+    "title": "Monster Flake Donuts",
+    "tag": "Popular",
+    "legacyImageAsset": "assets/images/banner1.png",
+    "imageAsset": "assets/images/monster_black.webp",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1766568083486-Monster%20Flake%20Black.png&w=640&q=75"
+  },
+  {
+    "id": "b_2",
+    "title": "A little treat for every mood",
+    "tag": "Fresh & tasty",
+    "legacyImageAsset": "assets/images/banner2.png",
+    "imageAsset": "assets/images/filling_strawberry.webp",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1766808018869-Filling%20Strawberry.png&w=640&q=75"
+  }
 ]

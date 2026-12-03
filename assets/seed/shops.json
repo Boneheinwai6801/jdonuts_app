@@ -1,6 +1,34 @@
 [
-  {"id":"s_1","name":"Myaynigone J'Donut","address":"2972 Pyay Road, Sanchaung Township, Yangon.","imageAsset":"assets/images/shop1.png","imageUrl":null},
-  {"id":"s_2","name":"Myaynigone J'Donut","address":"2972 Pyay Road, Sanchaung Township, Yangon.","imageAsset":"assets/images/shop2.png","imageUrl":null},
-  {"id":"s_3","name":"Junction City J'Donut","address":"Bogyoke Aung San Road, Yangon.","imageAsset":"assets/images/shop1.png","imageUrl":null},
-  {"id":"s_4","name":"Central Boulevard J'Donut","address":"Central Boulevard, Yangon.","imageAsset":"assets/images/shop2.png","imageUrl":null}
+  {
+    "id": "s_1",
+    "name": "Myaynigone J'Donut",
+    "address": "2972 Pyay Road, Sanchaung Township, Yangon.",
+    "imageAsset": "assets/images/shop1.png",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1771908616833-front.jpg&w=640&q=75",
+    "legacyImageAsset": "assets/images/shop1.png"
+  },
+  {
+    "id": "s_2",
+    "name": "Myaynigone J'Donut",
+    "address": "2972 Pyay Road, Sanchaung Township, Yangon.",
+    "imageAsset": "assets/images/shop2.png",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1771908616833-front.jpg&w=640&q=75",
+    "legacyImageAsset": "assets/images/shop2.png"
+  },
+  {
+    "id": "s_3",
+    "name": "Junction City J'Donut",
+    "address": "Bogyoke Aung San Road, Yangon.",
+    "imageAsset": "assets/images/shop1.png",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1771908616833-front.jpg&w=640&q=75",
+    "legacyImageAsset": "assets/images/shop1.png"
+  },
+  {
+    "id": "s_4",
+    "name": "Central Boulevard J'Donut",
+    "address": "Central Boulevard, Yangon.",
+    "imageAsset": "assets/images/shop2.png",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1771908616833-front.jpg&w=640&q=75",
+    "legacyImageAsset": "assets/images/shop2.png"
+  }
 ]

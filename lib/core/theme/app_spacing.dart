@@ -9,4 +9,15 @@ abstract final class AppSpacing {
   static const double radiusCard = 20;
   static const double radiusPill = 999;
   static const double buttonHeight = 52;
+  static const double homeHeroTop = 40;
+  static const double homeAvatar = 56;
+  static const double homeBannerHeight = 184;
+  static const double seasonalTileWidth = 232;
+  static const double productTileWidth = 156;
+  static const double seasonalImageHeight = 156;
+  static const double productImageHeight = 156;
+  static const double productRowHeight = 240;
+  static const double shopCardWidth = 280;
+  static const double shopImageHeight = 170;
+  static const double shopRowHeight = 330;
 }

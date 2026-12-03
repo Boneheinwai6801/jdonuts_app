@@ -105,5 +105,26 @@
   "gold": "Gold",
   "platinum": "Platinum",
   "currentTier": "Current tier",
-  "wallet": "Wallet"
+  "wallet": "Wallet",
+  "tierProgress": "{amount} points to next tier",
+  "@tierProgress": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "nearbyShopsCount": "There are {count} J’Donut shops near you.",
+  "@nearbyShopsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exploreNow": "Explore now",
+  "orderOnline": "Order online",
+  "seasonalPromotions": "Seasonal, Promotion Products",
+  "seasonalHomeTitle": "Seasonal specials💕",
+  "popularHomeTitle": "Popular 🔥"
 }

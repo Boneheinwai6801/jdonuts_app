@@ -523,6 +523,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wallet'**
   String get wallet;
+
+  /// No description provided for @tierProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} points to next tier'**
+  String tierProgress(String amount);
+
+  /// No description provided for @nearbyShopsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'There are {count} J’Donut shops near you.'**
+  String nearbyShopsCount(int count);
+
+  /// No description provided for @exploreNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore now'**
+  String get exploreNow;
+
+  /// No description provided for @orderOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Order online'**
+  String get orderOnline;
+
+  /// No description provided for @seasonalPromotions.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal, Promotion Products'**
+  String get seasonalPromotions;
+
+  /// No description provided for @seasonalHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal specials💕'**
+  String get seasonalHomeTitle;
+
+  /// No description provided for @popularHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular 🔥'**
+  String get popularHomeTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -1,8 +1,169 @@
 [
-  {"id":"p_coconut","code":"JD022123","name":"Coconut Donut","priceMmk":3200,"isNew":true,"discountPercent":null,"imageAsset":"assets/images/coconut.png","imageUrl":null,"description":"Enjoy our scrumptious donuts - soft, sweet, and satisfying in every bite. Choose from classic glazed, rich chocolate, or fun sprinkles. Dive into deliciousness now!","sections":["popular","order_again"]},
-  {"id":"p_strawberry","code":"JD022124","name":"Strawberry Chocolate Donuts","priceMmk":3500,"isNew":false,"discountPercent":null,"imageAsset":"assets/images/strawberry.png","imageUrl":null,"description":"Strawberry glaze with chocolate drizzle.","sections":["popular"]},
-  {"id":"p_dalgona","code":"JD022125","name":"Dalgona Creamy Coffee","priceMmk":4500,"isNew":false,"discountPercent":null,"imageAsset":"assets/images/dalgona.png","imageUrl":null,"description":"Creamy whipped coffee over milk.","sections":["popular","order_again"]},
-  {"id":"p_mistletoe","code":"JD022126","name":"Mistletoe Romance box","priceMmk":18000,"isNew":false,"discountPercent":50,"imageAsset":"assets/images/mistletoe.png","imageUrl":null,"description":"Seasonal box of assorted donuts.","sections":["seasonal"]},
-  {"id":"p_christmas","code":"JD022127","name":"Christmas Mini Family box","priceMmk":22000,"isNew":false,"discountPercent":50,"imageAsset":"assets/images/christmas.png","imageUrl":null,"description":"Family-size festive box.","sections":["seasonal"]},
-  {"id":"p_santa","code":"JD022128","name":"Santa's favorite cookies set","priceMmk":9000,"isNew":false,"discountPercent":20,"imageAsset":"assets/images/santa.png","imageUrl":null,"description":"Cookie set inspired by Santa.","sections":["order_again"]}
+  {
+    "id": "p_coconut",
+    "code": "JD022123",
+    "name": "Coconut Donut",
+    "priceMmk": 3200,
+    "isNew": true,
+    "discountPercent": null,
+    "imageAsset": "assets/images/cake_coconut.webp",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1766806671290-Cake%20Coconut.png&w=640&q=75",
+    "description": "Enjoy our scrumptious donuts - soft, sweet, and satisfying in every bite. Choose from classic glazed, rich chocolate, or fun sprinkles. Dive into deliciousness now!",
+    "sections": [
+      "popular",
+      "order_again"
+    ],
+    "legacyImageAsset": "assets/images/coconut.png"
+  },
+  {
+    "id": "p_strawberry",
+    "code": "JD022124",
+    "name": "Strawberry Chocolate Donuts",
+    "priceMmk": 3500,
+    "isNew": false,
+    "discountPercent": null,
+    "imageAsset": "assets/images/fancy_strawberry.webp",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1766807410881-Fancy%20Strawberry.png&w=640&q=75",
+    "description": "Strawberry glaze with chocolate drizzle.",
+    "sections": [
+      "popular"
+    ],
+    "legacyImageAsset": "assets/images/strawberry.png"
+  },
+  {
+    "id": "p_dalgona",
+    "code": "JD022125",
+    "name": "Dalgona Creamy Coffee",
+    "priceMmk": 4500,
+    "isNew": false,
+    "discountPercent": null,
+    "imageAsset": "assets/images/dalgona.png",
+    "imageUrl": null,
+    "description": "Creamy whipped coffee over milk.",
+    "sections": [
+      "popular",
+      "order_again"
+    ]
+  },
+  {
+    "id": "p_mistletoe",
+    "code": "JD022126",
+    "name": "Mistletoe Romance box",
+    "priceMmk": 18000,
+    "isNew": false,
+    "discountPercent": 50,
+    "imageAsset": "assets/images/mistletoe.png",
+    "imageUrl": null,
+    "description": "Seasonal box of assorted donuts.",
+    "sections": [
+      "seasonal"
+    ]
+  },
+  {
+    "id": "p_christmas",
+    "code": "JD022127",
+    "name": "Christmas Mini Family box",
+    "priceMmk": 22000,
+    "isNew": false,
+    "discountPercent": 50,
+    "imageAsset": "assets/images/christmas.png",
+    "imageUrl": null,
+    "description": "Family-size festive box.",
+    "sections": [
+      "seasonal"
+    ]
+  },
+  {
+    "id": "p_santa",
+    "code": "JD022128",
+    "name": "Santa's favorite cookies set",
+    "priceMmk": 9000,
+    "isNew": false,
+    "discountPercent": 20,
+    "imageAsset": "assets/images/santa.png",
+    "imageUrl": null,
+    "description": "Cookie set inspired by Santa.",
+    "sections": [
+      "order_again"
+    ]
+  },
+  {
+    "id": "p_monster_black",
+    "code": "JD-MF01",
+    "name": "Monster Black Flake",
+    "priceMmk": 4500,
+    "isNew": true,
+    "discountPercent": null,
+    "imageAsset": "assets/images/monster_black.webp",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1766568083486-Monster%20Flake%20Black.png&w=640&q=75",
+    "description": "A soft donut finished with colorful flakes.",
+    "sections": [
+      "seasonal",
+      "popular"
+    ],
+    "sortOrder": 0
+  },
+  {
+    "id": "p_monster_blue",
+    "code": "JD-MF02",
+    "name": "Monster Blue Flake",
+    "priceMmk": 4500,
+    "isNew": true,
+    "discountPercent": null,
+    "imageAsset": "assets/images/monster_blue.webp",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1767596297851-Monster%20Flake%20Blue.png&w=640&q=75",
+    "description": "A soft donut finished with colorful flakes.",
+    "sections": [
+      "seasonal"
+    ],
+    "sortOrder": 1
+  },
+  {
+    "id": "p_monster_yellow",
+    "code": "JD-MF03",
+    "name": "Monster Yellow Flake",
+    "priceMmk": 4500,
+    "isNew": true,
+    "discountPercent": null,
+    "imageAsset": "assets/images/monster_yellow.webp",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1767596489602-Monster%20Flake%20Yellow.png&w=640&q=75",
+    "description": "A soft donut finished with colorful flakes.",
+    "sections": [
+      "seasonal"
+    ],
+    "sortOrder": 2
+  },
+  {
+    "id": "p_frosted",
+    "code": "JD-FC01",
+    "name": "Frosted Chocolate",
+    "priceMmk": 3000,
+    "isNew": false,
+    "discountPercent": null,
+    "imageAsset": "assets/images/frosted_chocolate.webp",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1766808102502-Frosted%20Chocolate.png&w=640&q=75",
+    "description": "A classic donut with chocolate frosting.",
+    "sections": [
+      "popular",
+      "promotions"
+    ],
+    "sortOrder": 1
+  },
+  {
+    "id": "p_filling_strawberry",
+    "code": "JD-FS01",
+    "name": "Filling Strawberry",
+    "priceMmk": 3000,
+    "isNew": false,
+    "discountPercent": null,
+    "imageAsset": "assets/images/filling_strawberry.webp",
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1766808018869-Filling%20Strawberry.png&w=640&q=75",
+    "description": "A soft donut with strawberry filling.",
+    "sections": [
+      "popular",
+      "order_again",
+      "promotions"
+    ],
+    "sortOrder": 2
+  }
 ]

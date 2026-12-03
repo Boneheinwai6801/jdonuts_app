@@ -11,9 +11,18 @@ import 'package:material_ui/material_ui.dart';
 String money(int value) => '${NumberFormat.decimalPattern().format(value)} MMK';
 
 class CatalogImage extends StatelessWidget {
-  const new({required this.record, this.height, super.key});
+  const new({
+    required this.record,
+    this.height,
+    this.fit = BoxFit.cover,
+    this.backgroundColor = AppColors.surface,
+    super.key,
+  });
   final Map<String, dynamic> record;
   final double? height;
+  final BoxFit fit;
+  final Color backgroundColor;
+
   @override
   Widget build(BuildContext context) {
     final url = record['imageUrl'] as String?;
@@ -26,23 +35,28 @@ class CatalogImage extends StatelessWidget {
         color: AppColors.accent,
       ),
     );
+    Widget networkImage() => url == null || url.isEmpty
+        ? fallback
+        : CachedNetworkImage(
+            imageUrl: url,
+            fit: fit,
+            width: double.infinity,
+            height: height,
+            placeholder: (_, _) => fallback,
+            errorWidget: (_, _, _) => fallback,
+          );
     return Container(
       height: height,
-      color: AppColors.homeBackground,
-      child: url != null && url.isNotEmpty
-          ? CachedNetworkImage(
-              imageUrl: url,
-              fit: BoxFit.cover,
-              placeholder: (_, _) => fallback,
-              errorWidget: (_, _, _) => fallback,
-            )
-          : asset != null
-          ? Image.asset(
+      color: backgroundColor,
+      child: asset == null
+          ? networkImage()
+          : Image.asset(
               asset,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => fallback,
-            )
-          : fallback,
+              fit: fit,
+              width: double.infinity,
+              height: height,
+              errorBuilder: (_, _, _) => networkImage(),
+            ),
     );
   }
 }
@@ -56,23 +70,27 @@ class ProductTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final id = product['id'] as String;
     final heroTag = '$section:$id';
+    final width = section == 'seasonal'
+        ? AppSpacing.seasonalTileWidth
+        : AppSpacing.productTileWidth;
     return SizedBox(
-      width: AppSpacing.xl * 5,
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.push(AppRoutes.productPath(id), extra: heroTag),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
+      width: width,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        onTap: () => context.push(AppRoutes.productPath(id), extra: heroTag),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: AppSpacing.productImageHeight,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                 child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Positioned.fill(
-                      child: Hero(
-                        tag: heroTag,
-                        child: CatalogImage(record: product),
-                      ),
+                    Hero(
+                      tag: heroTag,
+                      child: CatalogImage(record: product, fit: BoxFit.contain),
                     ),
                     if (product['discountPercent'] != null)
                       Positioned(
@@ -87,26 +105,18 @@ class ProductTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product['name'] as String,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.body,
-                    ),
-                    Text(
-                      money(product['priceMmk'] as int),
-                      style: AppTypography.title,
-                    ),
-                  ],
-                ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              child: Text(
+                product['name'] as String,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.productName,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -114,11 +124,38 @@ class ProductTile extends StatelessWidget {
 }
 
 class SectionHeader extends StatelessWidget {
-  const new(this.title, {super.key});
+  const new(this.title, {this.showChevron = false, super.key});
   final String title;
+  final bool showChevron;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-    child: Text(title, style: AppTypography.title),
+    padding: showChevron
+        ? const EdgeInsets.fromLTRB(
+            AppSpacing.screenPadding,
+            AppSpacing.lg,
+            AppSpacing.screenPadding,
+            AppSpacing.md,
+          )
+        : const EdgeInsets.symmetric(vertical: AppSpacing.md),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: showChevron
+                ? AppTypography.sectionTitle
+                : AppTypography.title,
+          ),
+        ),
+        if (showChevron)
+          const ExcludeSemantics(
+            child: CircleAvatar(
+              backgroundColor: AppColors.surface,
+              radius: AppSpacing.md,
+              child: Icon(Icons.chevron_right, color: AppColors.textPrimary),
+            ),
+          ),
+      ],
+    ),
   );
 }

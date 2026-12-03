@@ -1235,6 +1235,213 @@ class CartItemsCompanion extends UpdateCompanion<CartItem> {
   }
 }
 
+class $SeedRevisionsTable extends SeedRevisions
+    with TableInfo<$SeedRevisionsTable, SeedRevision> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SeedRevisionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, revision];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'seed_revisions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SeedRevision> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_revisionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SeedRevision map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SeedRevision(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+    );
+  }
+
+  @override
+  $SeedRevisionsTable createAlias(String alias) {
+    return $SeedRevisionsTable(attachedDatabase, alias);
+  }
+}
+
+class SeedRevision extends DataClass implements Insertable<SeedRevision> {
+  final String id;
+  final int revision;
+  const SeedRevision({required this.id, required this.revision});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['revision'] = Variable<int>(revision);
+    return map;
+  }
+
+  SeedRevisionsCompanion toCompanion(bool nullToAbsent) {
+    return SeedRevisionsCompanion(id: Value(id), revision: Value(revision));
+  }
+
+  factory SeedRevision.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SeedRevision(
+      id: serializer.fromJson<String>(json['id']),
+      revision: serializer.fromJson<int>(json['revision']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'revision': serializer.toJson<int>(revision),
+    };
+  }
+
+  SeedRevision copyWith({String? id, int? revision}) =>
+      SeedRevision(id: id ?? this.id, revision: revision ?? this.revision);
+  SeedRevision copyWithCompanion(SeedRevisionsCompanion data) {
+    return SeedRevision(
+      id: data.id.present ? data.id.value : this.id,
+      revision: data.revision.present ? data.revision.value : this.revision,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeedRevision(')
+          ..write('id: $id, ')
+          ..write('revision: $revision')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, revision);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SeedRevision &&
+          other.id == this.id &&
+          other.revision == this.revision);
+}
+
+class SeedRevisionsCompanion extends UpdateCompanion<SeedRevision> {
+  final Value<String> id;
+  final Value<int> revision;
+  final Value<int> rowid;
+  const SeedRevisionsCompanion({
+    this.id = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SeedRevisionsCompanion.insert({
+    required String id,
+    required int revision,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       revision = Value(revision);
+  static Insertable<SeedRevision> custom({
+    Expression<String>? id,
+    Expression<int>? revision,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (revision != null) 'revision': revision,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SeedRevisionsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? revision,
+    Value<int>? rowid,
+  }) {
+    return SeedRevisionsCompanion(
+      id: id ?? this.id,
+      revision: revision ?? this.revision,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeedRevisionsCompanion(')
+          ..write('id: $id, ')
+          ..write('revision: $revision, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1244,6 +1451,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ShopsTable shops = $ShopsTable(this);
   late final $ChallengesTable challenges = $ChallengesTable(this);
   late final $CartItemsTable cartItems = $CartItemsTable(this);
+  late final $SeedRevisionsTable seedRevisions = $SeedRevisionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1255,6 +1463,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     shops,
     challenges,
     cartItems,
+    seedRevisions,
   ];
 }
 
@@ -2079,6 +2288,158 @@ typedef $$CartItemsTableProcessedTableManager =
       CartItem,
       PrefetchHooks Function()
     >;
+typedef $$SeedRevisionsTableCreateCompanionBuilder =
+    SeedRevisionsCompanion Function({
+      required String id,
+      required int revision,
+      Value<int> rowid,
+    });
+typedef $$SeedRevisionsTableUpdateCompanionBuilder =
+    SeedRevisionsCompanion Function({
+      Value<String> id,
+      Value<int> revision,
+      Value<int> rowid,
+    });
+
+class $$SeedRevisionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SeedRevisionsTable> {
+  $$SeedRevisionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SeedRevisionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SeedRevisionsTable> {
+  $$SeedRevisionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SeedRevisionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SeedRevisionsTable> {
+  $$SeedRevisionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+}
+
+class $$SeedRevisionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SeedRevisionsTable,
+          SeedRevision,
+          $$SeedRevisionsTableFilterComposer,
+          $$SeedRevisionsTableOrderingComposer,
+          $$SeedRevisionsTableAnnotationComposer,
+          $$SeedRevisionsTableCreateCompanionBuilder,
+          $$SeedRevisionsTableUpdateCompanionBuilder,
+          (
+            SeedRevision,
+            BaseReferences<_$AppDatabase, $SeedRevisionsTable, SeedRevision>,
+          ),
+          SeedRevision,
+          PrefetchHooks Function()
+        > {
+  $$SeedRevisionsTableTableManager(_$AppDatabase db, $SeedRevisionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SeedRevisionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SeedRevisionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SeedRevisionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SeedRevisionsCompanion(
+                id: id,
+                revision: revision,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int revision,
+                Value<int> rowid = const Value.absent(),
+              }) => SeedRevisionsCompanion.insert(
+                id: id,
+                revision: revision,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SeedRevisionsTable, SeedRevision>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SeedRevisionsTable,
+                    SeedRevision
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SeedRevisionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SeedRevisionsTable,
+      SeedRevision,
+      $$SeedRevisionsTableFilterComposer,
+      $$SeedRevisionsTableOrderingComposer,
+      $$SeedRevisionsTableAnnotationComposer,
+      $$SeedRevisionsTableCreateCompanionBuilder,
+      $$SeedRevisionsTableUpdateCompanionBuilder,
+      (
+        SeedRevision,
+        BaseReferences<_$AppDatabase, $SeedRevisionsTable, SeedRevision>,
+      ),
+      SeedRevision,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2095,4 +2456,6 @@ class $AppDatabaseManager {
       $$ChallengesTableTableManager(_db, _db.challenges);
   $$CartItemsTableTableManager get cartItems =>
       $$CartItemsTableTableManager(_db, _db.cartItems);
+  $$SeedRevisionsTableTableManager get seedRevisions =>
+      $$SeedRevisionsTableTableManager(_db, _db.seedRevisions);
 }

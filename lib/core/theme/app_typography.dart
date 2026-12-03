@@ -25,6 +25,41 @@ abstract final class AppTypography {
     fontSize: 11,
     color: AppColors.textSecondary,
   );
+  static const TextStyle homeName = TextStyle(
+    fontSize: 26,
+    fontWeight: FontWeight.w800,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle sectionTitle = TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.w800,
+    color: AppColors.textPrimary,
+  );
+  static const TextStyle shopHeading = TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.w800,
+    color: AppColors.surface,
+  );
+  static const TextStyle shopAction = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w800,
+    color: AppColors.primary,
+  );
+  static const TextStyle shopLink = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+    color: AppColors.accent,
+  );
+  static const TextStyle bannerTitle = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.w800,
+    color: AppColors.surface,
+  );
+  static const TextStyle productName = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+  );
   static const TextStyle navigation = TextStyle(
     fontSize: 12,
     color: AppColors.surface,
