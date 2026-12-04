@@ -92,6 +92,65 @@ void main() {
     );
   });
 
+  testWidgets('reduced motion skips navigation and loading animations', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    const authDelay = Duration(milliseconds: 300);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(
+            FakeAuthRepository(TestStore(), delay: authDelay),
+          ),
+        ],
+        child: const JDonutsApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final start = find.text("LET'S GET STARTED");
+    expect(
+      ModalRoute.of(tester.element(start))?.transitionDuration,
+      Duration.zero,
+    );
+
+    await tester.tap(find.byTooltip('Google'));
+    await tester.pumpAndSettle();
+    final sheet = find.text('Coming soon');
+    expect(
+      ModalRoute.of(tester.element(sheet))?.transitionDuration,
+      Duration.zero,
+    );
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    final phone = find.byType(TextField);
+    expect(
+      ModalRoute.of(tester.element(phone))?.transitionDuration,
+      Duration.zero,
+    );
+    await tester.enterText(phone, '0912345678');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.pump();
+    expect(find.text('Please wait…'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<CircularProgressIndicator>(
+            find.byType(CircularProgressIndicator),
+          )
+          .where((indicator) => indicator.value == null),
+      isEmpty,
+    );
+    await tester.pump(authDelay);
+    await tester.pumpAndSettle();
+    expect(find.text('Verify your number'), findsOneWidget);
+  });
+
   testWidgets('phone validation and OTP failure are shown', (tester) async {
     final store = TestStore();
     final repository = FakeAuthRepository(store, delay: Duration.zero);

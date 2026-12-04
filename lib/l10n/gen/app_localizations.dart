@@ -134,6 +134,12 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get continueLabel;
 
+  /// No description provided for @loadingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait…'**
+  String get loadingStatus;
+
   /// No description provided for @termsNotice.
   ///
   /// In en, this message translates to:

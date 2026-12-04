@@ -6,6 +6,7 @@
   "alreadyHaveAccount": "Already have an account?",
   "logIn": "Log In",
   "continueLabel": "Continue",
+  "loadingStatus": "Please wait…",
   "termsNotice": "By continuing, you acknowledge that you have read and agree to our {termsOfUse} and {privacyPolicy}.",
   "@termsNotice": {
     "placeholders": {

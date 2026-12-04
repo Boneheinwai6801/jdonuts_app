@@ -86,9 +86,10 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Coming soon'), findsOneWidget);
   });
-  testWidgets('reduced motion settles at the final points value', (
+  testWidgets('enabling reduced motion settles the open Rewards screen', (
     tester,
   ) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -105,17 +106,18 @@ void main() {
           ),
           recordsProvider('challenges').overrideWith((ref) => Stream.value([])),
         ],
-        child: MaterialApp(
+        child: const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: true),
-            child: child!,
-          ),
-          home: const RewardsScreen(),
+          home: RewardsScreen(),
         ),
       ),
     );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('680,000'), findsNothing);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
     await tester.pumpAndSettle();
     expect(find.textContaining('680,000'), findsOneWidget);
   });

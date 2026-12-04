@@ -12,6 +12,8 @@ abstract final class AppMotion {
   static const Duration bannerAutoPlay = Duration(seconds: 4);
   static const Duration staggerStep = Duration(milliseconds: 70);
   static const Duration shimmer = Duration(milliseconds: 1200);
+  static const Duration imageFadeIn = Duration(milliseconds: 500);
+  static const Duration imageFadeOut = Duration(seconds: 1);
 
   // Curves
   static const Curve enter = Curves.easeOutCubic;
@@ -26,4 +28,9 @@ abstract final class AppMotion {
   static Duration resolve(BuildContext context, Duration normal) {
     return MediaQuery.disableAnimationsOf(context) ? Duration.zero : normal;
   }
+
+  static AnimationStyle? sheetStyle(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context)
+      ? AnimationStyle.noAnimation
+      : null;
 }

@@ -272,9 +272,12 @@ class _ProductCard extends StatelessWidget {
             aspectRatio: 1.1,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(32, 0, 32, 34),
-              child: Hero(
-                tag: heroTag,
-                child: CatalogImage(record: product, fit: BoxFit.contain),
+              child: HeroMode(
+                enabled: !MediaQuery.disableAnimationsOf(context),
+                child: Hero(
+                  tag: heroTag,
+                  child: CatalogImage(record: product, fit: BoxFit.contain),
+                ),
               ),
             ),
           ),

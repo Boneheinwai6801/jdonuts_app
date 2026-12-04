@@ -28,6 +28,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueLabel => 'Continue';
 
   @override
+  String get loadingStatus => 'Please wait…';
+
+  @override
   String termsNotice(String termsOfUse, String privacyPolicy) {
     return 'By continuing, you acknowledge that you have read and agree to our $termsOfUse and $privacyPolicy.';
   }

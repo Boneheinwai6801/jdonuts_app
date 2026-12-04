@@ -28,6 +28,9 @@ class AppLocalizationsMy extends AppLocalizations {
   String get continueLabel => 'ဆက်လုပ်ရန်';
 
   @override
+  String get loadingStatus => 'ခဏစောင့်ပါ…';
+
+  @override
   String termsNotice(String termsOfUse, String privacyPolicy) {
     return 'ဆက်လက်လုပ်ဆောင်ခြင်းဖြင့် ကျွန်ုပ်တို့၏ $termsOfUse နှင့် $privacyPolicy ကို ဖတ်ရှုပြီး သဘောတူကြောင်း အတည်ပြုပါသည်။';
   }

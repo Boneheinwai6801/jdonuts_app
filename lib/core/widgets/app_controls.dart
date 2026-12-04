@@ -5,6 +5,7 @@ import 'package:jdonuts_app/core/motion/app_motion.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/features/auth/domain/validators/otp_validator.dart';
+import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PrimaryButton extends StatefulWidget {
@@ -24,37 +25,45 @@ class PrimaryButton extends StatefulWidget {
 class _PrimaryButtonState extends State<PrimaryButton> {
   bool pressed = false;
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTapDown: widget.onPressed == null
-        ? null
-        : (_) => setState(() => pressed = true),
-    onTapCancel: () => setState(() => pressed = false),
-    onTapUp: (_) => setState(() => pressed = false),
-    child: AnimatedScale(
-      scale: pressed ? AppMotion.pressedScale : 1,
-      duration: AppMotion.resolve(context, AppMotion.fast),
-      child: SizedBox(
-        width: double.infinity,
-        height: AppSpacing.buttonHeight,
-        child: FilledButton(
-          onPressed: widget.loading ? null : widget.onPressed,
-          child: AnimatedSwitcher(
-            duration: AppMotion.resolve(context, AppMotion.fast),
-            child: widget.loading
-                ? const SizedBox(
-                    key: ValueKey('loading'),
-                    width: AppSpacing.lg,
-                    height: AppSpacing.lg,
-                    child: CircularProgressIndicator(
-                      strokeWidth: AppSpacing.xs / 2,
-                    ),
-                  )
-                : Text(widget.label, key: const ValueKey('label')),
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final Widget loadingIndicator = reduceMotion && widget.loading
+        ? Semantics(
+            key: const ValueKey('loading'),
+            liveRegion: true,
+            child: Text(AppLocalizations.of(context).loadingStatus),
+          )
+        : const SizedBox(
+            key: ValueKey('loading'),
+            width: AppSpacing.lg,
+            height: AppSpacing.lg,
+            child: CircularProgressIndicator(strokeWidth: AppSpacing.xs / 2),
+          );
+    return GestureDetector(
+      onTapDown: widget.onPressed == null
+          ? null
+          : (_) => setState(() => pressed = true),
+      onTapCancel: () => setState(() => pressed = false),
+      onTapUp: (_) => setState(() => pressed = false),
+      child: AnimatedScale(
+        scale: pressed && !reduceMotion ? AppMotion.pressedScale : 1,
+        duration: AppMotion.resolve(context, AppMotion.fast),
+        child: SizedBox(
+          width: double.infinity,
+          height: AppSpacing.buttonHeight,
+          child: FilledButton(
+            onPressed: widget.loading ? null : widget.onPressed,
+            child: AnimatedSwitcher(
+              duration: AppMotion.resolve(context, AppMotion.fast),
+              child: widget.loading
+                  ? loadingIndicator
+                  : Text(widget.label, key: const ValueKey('label')),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class AppTextField extends StatelessWidget {
@@ -231,6 +240,12 @@ class _OtpInputState extends State<OtpInput>
   void initState() {
     super.initState();
     shake = AnimationController(vsync: this, duration: AppMotion.shake);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) shake.reset();
   }
 
   @override

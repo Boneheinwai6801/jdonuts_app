@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:jdonuts_app/core/motion/app_motion.dart';
 import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
@@ -100,6 +101,11 @@ class CatalogImage extends StatelessWidget {
               fit: fit,
               width: double.infinity,
               height: height,
+              fadeInDuration: AppMotion.resolve(context, AppMotion.imageFadeIn),
+              fadeOutDuration: AppMotion.resolve(
+                context,
+                AppMotion.imageFadeOut,
+              ),
               placeholder: (_, _) => LayoutBuilder(
                 builder: (context, constraints) => SkeletonLoading(
                   child: SkeletonBox(
@@ -147,9 +153,15 @@ class ProductTile extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Hero(
-                      tag: heroTag,
-                      child: CatalogImage(record: product, fit: BoxFit.contain),
+                    HeroMode(
+                      enabled: !MediaQuery.disableAnimationsOf(context),
+                      child: Hero(
+                        tag: heroTag,
+                        child: CatalogImage(
+                          record: product,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
                     ),
                     if (product['discountPercent'] != null)
                       Positioned(

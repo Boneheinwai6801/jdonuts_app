@@ -17,6 +17,17 @@ class JDonutsApp extends ConsumerWidget {
       locale: ref.watch(appLocaleProvider).value,
       theme: AppTheme.light,
       routerConfig: ref.watch(appRouterProvider),
+      builder: (context, child) {
+        final theme = Theme.of(context);
+        return Theme(
+          data: MediaQuery.disableAnimationsOf(context)
+              ? theme.copyWith(
+                  pageTransitionsTheme: AppTheme.reducedMotionTransitions,
+                )
+              : theme,
+          child: child!,
+        );
+      },
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,
         _BurmesePlatformFallback<MaterialLocalizations>(

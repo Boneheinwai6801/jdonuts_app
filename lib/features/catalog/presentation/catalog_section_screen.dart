@@ -309,11 +309,14 @@ class _CatalogGrid extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Hero(
-                        tag: tag,
-                        child: CatalogImage(
-                          record: product,
-                          fit: BoxFit.contain,
+                      child: HeroMode(
+                        enabled: !MediaQuery.disableAnimationsOf(context),
+                        child: Hero(
+                          tag: tag,
+                          child: CatalogImage(
+                            record: product,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                     ),

@@ -4,6 +4,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jdonuts_app/core/motion/app_motion.dart';
 import 'package:jdonuts_app/core/result/failure.dart';
 import 'package:jdonuts_app/core/result/result.dart';
 import 'package:jdonuts_app/core/router/routes.dart';
@@ -130,6 +131,7 @@ class _AuthStepScreenState extends ConsumerState<AuthStepScreen> {
     var selectedDate = initialDate;
     final picked = await showModalBottomSheet<DateTime>(
       context: context,
+      sheetAnimationStyle: AppMotion.sheetStyle(context),
       isScrollControlled: true,
       useSafeArea: true,
       builder: (sheetContext) => SafeArea(
@@ -352,9 +354,11 @@ class _AuthStepScreenState extends ConsumerState<AuthStepScreen> {
               },
             ),
             if (busy)
-              const Padding(
-                padding: EdgeInsets.only(top: AppSpacing.md),
-                child: LinearProgressIndicator(),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: MediaQuery.disableAnimationsOf(context)
+                    ? Semantics(liveRegion: true, child: Text(l.loadingStatus))
+                    : const LinearProgressIndicator(),
               ),
             TextButton(
               onPressed: remaining == 0 && !busy ? resendOtp : null,

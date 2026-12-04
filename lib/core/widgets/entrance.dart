@@ -13,11 +13,9 @@ class Entrance extends StatelessWidget {
     tween: Tween(begin: 0, end: 1),
     duration: AppMotion.resolve(context, AppMotion.ringSweep),
     builder: (context, value, child) {
-      final progress = Interval(
-        begin,
-        end,
-        curve: AppMotion.enter,
-      ).transform(value);
+      final progress = MediaQuery.disableAnimationsOf(context)
+          ? 1.0
+          : Interval(begin, end, curve: AppMotion.enter).transform(value);
       return Opacity(
         opacity: progress,
         child: Transform.translate(

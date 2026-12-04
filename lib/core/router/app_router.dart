@@ -102,14 +102,17 @@ CustomTransitionPage<void> _authPage(
   transitionDuration: AppMotion.resolve(context, AppMotion.medium),
   reverseTransitionDuration: AppMotion.resolve(context, AppMotion.medium),
   child: child,
-  transitionsBuilder: (context, animation, secondary, child) => FadeTransition(
-    opacity: animation,
-    child: SlideTransition(
-      position: Tween<Offset>(
-        begin: const Offset(.08, 0),
-        end: Offset.zero,
-      ).animate(CurvedAnimation(parent: animation, curve: AppMotion.enter)),
-      child: child,
-    ),
-  ),
+  transitionsBuilder: (context, animation, secondary, child) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(.08, 0),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: animation, curve: AppMotion.enter)),
+        child: child,
+      ),
+    );
+  },
 );

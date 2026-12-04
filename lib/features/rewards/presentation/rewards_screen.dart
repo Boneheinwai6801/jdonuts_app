@@ -24,34 +24,37 @@ class _RewardsScreenState extends State<RewardsScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animation;
   int _tab = 0;
-  bool _pulsing = false;
+  bool? _reduceMotion;
+
   @override
   void initState() {
     super.initState();
     _animation = AnimationController(vsync: this, duration: AppMotion.ringSweep)
       ..addStatusListener((status) {
-        if (status == AnimationStatus.completed &&
-            !_pulsing &&
-            mounted &&
-            !MediaQuery.disableAnimationsOf(context)) {
-          _pulsing = true;
-          _animation.repeat(
-            min: .88,
-            reverse: true,
-            period: AppMotion.ringSweep,
-          );
+        if (status == AnimationStatus.completed && _reduceMotion == false) {
+          _startPulse();
         }
-      })
-      ..forward();
+      });
+  }
+
+  void _startPulse() {
+    _animation.repeat(min: .88, reverse: true, period: AppMotion.ringSweep);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_reduceMotion == reduceMotion) return;
+    _reduceMotion = reduceMotion;
+    if (reduceMotion) {
       _animation
         ..stop()
         ..value = 1;
+    } else if (_animation.isCompleted) {
+      _startPulse();
+    } else {
+      _animation.forward();
     }
   }
 

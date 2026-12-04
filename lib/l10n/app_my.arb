@@ -6,6 +6,7 @@
   "alreadyHaveAccount": "အကောင့်ရှိပြီးပြီလား။",
   "logIn": "ဝင်ရန်",
   "continueLabel": "ဆက်လုပ်ရန်",
+  "loadingStatus": "ခဏစောင့်ပါ…",
   "termsNotice": "ဆက်လက်လုပ်ဆောင်ခြင်းဖြင့် ကျွန်ုပ်တို့၏ {termsOfUse} နှင့် {privacyPolicy} ကို ဖတ်ရှုပြီး သဘောတူကြောင်း အတည်ပြုပါသည်။",
   "phoneTitle": "ဖုန်းနံပါတ် ထည့်ပါ",
   "phoneInvalid": "မှန်ကန်သော မြန်မာဖုန်းနံပါတ် ထည့်ပါ",

@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jdonuts_app/core/motion/app_motion.dart';
 import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
@@ -16,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 void showPlaceholderSheet(BuildContext context, String title) {
   showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: AppMotion.sheetStyle(context),
     builder: (context) {
       final l = AppLocalizations.of(context);
       return SafeArea(
