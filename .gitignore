@@ -1,6 +1,7 @@
 # Miscellaneous
 *.class
 *.lock
+!/pubspec.lock
 *.log
 *.pyc
 *.swp
@@ -124,3 +125,6 @@ app.*.symbols
 
 # Private design reference
 /design/Madivizion_Flutter_Code_Test.pdf
+
+# Local submission packages and recordings
+/output/
