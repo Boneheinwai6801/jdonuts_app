@@ -6,6 +6,7 @@ import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/core/theme/app_typography.dart';
+import 'package:jdonuts_app/core/widgets/skeleton_loading.dart';
 import 'package:jdonuts_app/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jdonuts_app/features/catalog/presentation/home_screen.dart';
 import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
@@ -70,6 +71,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       ),
       body: RecordView(
         table: 'products',
+        loading: const _ProductDetailsLoading(),
         builder: (products) {
           final product = products
               .where((p) => p['id'] == widget.id)
@@ -156,6 +158,49 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       ),
     );
   }
+}
+
+class _ProductDetailsLoading extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    minimum: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+    child: Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: const [
+              Stack(
+                alignment: Alignment.bottomCenter,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 32),
+                    child: AspectRatio(
+                      aspectRatio: .83,
+                      child: SkeletonBox(radius: AppSpacing.radiusCard),
+                    ),
+                  ),
+                  SkeletonBox(
+                    width: 168,
+                    height: 60,
+                    radius: AppSpacing.radiusPill,
+                  ),
+                ],
+              ),
+              SizedBox(height: 36),
+              SkeletonBox(height: 16),
+              SizedBox(height: AppSpacing.sm),
+              SkeletonBox(height: 16),
+            ],
+          ),
+        ),
+        const SkeletonBox(height: 54, radius: AppSpacing.radiusPill),
+      ],
+    ),
+  );
 }
 
 class _ProductCard extends StatelessWidget {

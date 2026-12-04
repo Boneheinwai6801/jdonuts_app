@@ -5,6 +5,7 @@ import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/core/theme/app_typography.dart';
+import 'package:jdonuts_app/core/widgets/skeleton_loading.dart';
 import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,47 +56,66 @@ class CatalogImage extends StatelessWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.backgroundColor = AppColors.surface,
+    this.fallback,
     super.key,
   });
   final Map<String, dynamic> record;
   final double? height;
   final BoxFit fit;
   final Color backgroundColor;
+  final Widget? fallback;
 
   @override
   Widget build(BuildContext context) {
-    final url = record['imageUrl'] as String?;
+    final url = Uri.tryParse((record['imageUrl'] as String?)?.trim() ?? '');
     final asset =
         record['imageAsset'] as String? ?? record['photoAsset'] as String?;
-    const fallback = Center(
-      child: Icon(
-        Icons.donut_large,
-        size: AppSpacing.xl * 2,
-        color: AppColors.accent,
-      ),
-    );
-    Widget networkImage() => url == null || url.isEmpty
-        ? fallback
-        : CachedNetworkImage(
-            imageUrl: url,
+    final unavailable =
+        fallback ??
+        const Center(
+          child: Icon(
+            Icons.donut_large,
+            size: AppSpacing.xl * 2,
+            color: AppColors.accent,
+          ),
+        );
+    Widget localImage() => asset == null || asset.isEmpty
+        ? unavailable
+        : Image.asset(
+            asset,
             fit: fit,
             width: double.infinity,
             height: height,
-            placeholder: (_, _) => fallback,
-            errorWidget: (_, _, _) => fallback,
+            errorBuilder: (_, _, _) => unavailable,
           );
     return Container(
       height: height,
       color: backgroundColor,
-      child: asset == null
-          ? networkImage()
-          : Image.asset(
-              asset,
+      child:
+          url != null &&
+              (url.scheme == 'https' || url.scheme == 'http') &&
+              url.host.isNotEmpty
+          ? CachedNetworkImage(
+              imageUrl: url.toString(),
               fit: fit,
               width: double.infinity,
               height: height,
-              errorBuilder: (_, _, _) => networkImage(),
-            ),
+              placeholder: (_, _) => LayoutBuilder(
+                builder: (context, constraints) => SkeletonLoading(
+                  child: SkeletonBox(
+                    width: constraints.hasBoundedWidth
+                        ? constraints.maxWidth
+                        : AppSpacing.xl * 2,
+                    height: constraints.hasBoundedHeight
+                        ? constraints.maxHeight
+                        : height ?? AppSpacing.xl * 2,
+                    radius: 0,
+                  ),
+                ),
+              ),
+              errorWidget: (_, _, _) => localImage(),
+            )
+          : localImage(),
     );
   }
 }

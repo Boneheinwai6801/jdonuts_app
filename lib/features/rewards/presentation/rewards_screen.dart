@@ -5,6 +5,8 @@ import 'package:jdonuts_app/core/motion/app_motion.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/core/theme/app_typography.dart';
+import 'package:jdonuts_app/core/widgets/skeleton_loading.dart';
+import 'package:jdonuts_app/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jdonuts_app/features/catalog/presentation/home_screen.dart';
 import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,6 +83,7 @@ class _RewardsScreenState extends State<RewardsScreen>
                   color: AppColors.surface,
                   child: RecordView(
                     table: 'members',
+                    loading: const _RewardsLoading(),
                     builder: (members) => _RewardsSummary(
                       member: members.firstOrNull,
                       time: time,
@@ -108,6 +111,7 @@ class _RewardsScreenState extends State<RewardsScreen>
                         : RecordView(
                             key: const ValueKey('challenges'),
                             table: 'challenges',
+                            loading: const _ChallengesLoading(),
                             builder: (items) => items.isEmpty
                                 ? Center(child: Text(l.noItems))
                                 : Column(
@@ -136,6 +140,62 @@ class _RewardsScreenState extends State<RewardsScreen>
       ),
     );
   }
+}
+
+class _RewardsLoading extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(AppSpacing.screenPadding),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SkeletonBox(width: 176, height: 26),
+        SizedBox(height: 34),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Column(
+                children: [
+                  SkeletonBox(height: 30),
+                  SizedBox(height: 36),
+                  SkeletonBox(height: 30),
+                  SizedBox(height: 36),
+                  SkeletonBox(height: 30),
+                ],
+              ),
+            ),
+            SizedBox(width: AppSpacing.lg),
+            Expanded(
+              flex: 3,
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: SkeletonBox(radius: AppSpacing.radiusPill),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 32),
+      ],
+    ),
+  );
+}
+
+class _ChallengesLoading extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < 3; i++)
+        const Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.md),
+          child: SkeletonBox(height: 144, radius: AppSpacing.radiusCard),
+        ),
+    ],
+  );
 }
 
 class _RewardsSummary extends StatelessWidget {
@@ -608,6 +668,7 @@ class _ChallengeCard extends StatelessWidget {
                     child: _ChallengeArtwork(
                       coffee: item['kind'] == 'coffee',
                       fraction: fraction * entrance,
+                      item: item,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -661,19 +722,25 @@ class _ChallengeCard extends StatelessWidget {
 }
 
 class _ChallengeArtwork extends StatelessWidget {
-  const new({required this.coffee, required this.fraction});
+  const new({required this.coffee, required this.fraction, required this.item});
 
   final bool coffee;
   final double fraction;
+  final Map<String, dynamic> item;
 
   @override
   Widget build(BuildContext context) {
-    final artwork = Image.asset(
-      coffee
-          ? 'assets/images/reward_coffee.png'
-          : 'assets/images/reward_donut.png',
+    final artwork = CatalogImage(
+      record: {
+        ...item,
+        'imageAsset':
+            item['imageAsset'] ??
+            (coffee
+                ? 'assets/images/reward_coffee.png'
+                : 'assets/images/reward_donut.png'),
+      },
       fit: BoxFit.contain,
-      excludeFromSemantics: true,
+      backgroundColor: AppColors.transparent,
     );
     if (coffee) {
       return CustomPaint(

@@ -4,12 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jdonuts_app/core/database/app_database.dart';
-import 'package:jdonuts_app/core/motion/app_motion.dart';
 import 'package:jdonuts_app/core/network/connectivity_service.dart';
 import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/core/widgets/entrance.dart';
+import 'package:jdonuts_app/core/widgets/skeleton_loading.dart';
 import 'package:jdonuts_app/features/auth/data/auth_providers.dart';
 import 'package:jdonuts_app/features/catalog/presentation/bottom_navigation.dart';
 import 'package:jdonuts_app/features/catalog/presentation/catalog_widgets.dart';
@@ -17,7 +17,6 @@ import 'package:jdonuts_app/features/catalog/presentation/home_header.dart';
 import 'package:jdonuts_app/features/catalog/presentation/shops_section.dart';
 import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shimmer/shimmer.dart';
 
 Future<void> _refreshOnReconnect(AppDatabase db) async {
   try {
@@ -81,11 +80,13 @@ class RecordView extends ConsumerWidget {
     required this.table,
     required this.builder,
     this.sliver = false,
+    this.loading,
     super.key,
   });
   final String table;
   final Widget Function(List<Map<String, dynamic>>) builder;
   final bool sliver;
+  final Widget? loading;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     Widget status(Widget child) =>
@@ -95,17 +96,11 @@ class RecordView extends ConsumerWidget {
         .when(
           data: builder,
           loading: () => status(
-            MediaQuery.disableAnimationsOf(context)
-                ? const LinearProgressIndicator()
-                : Shimmer.fromColors(
-                    baseColor: AppColors.disabled,
-                    highlightColor: AppColors.surface,
-                    period: AppMotion.shimmer,
-                    child: Container(
-                      height: AppSpacing.xl * 2,
-                      color: AppColors.surface,
-                    ),
-                  ),
+            SkeletonLoading(
+              child:
+                  loading ??
+                  const SkeletonBox(height: AppSpacing.xl * 2, radius: 0),
+            ),
           ),
           error: (_, _) => status(
             Column(
@@ -191,6 +186,7 @@ class _HomeFeedState extends ConsumerState<_HomeFeed> {
                     SizedBox(height: topInset),
                     RecordView(
                       table: 'members',
+                      loading: const _MemberLoading(),
                       builder: (members) => members.isEmpty
                           ? Padding(
                               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -209,6 +205,15 @@ class _HomeFeedState extends ConsumerState<_HomeFeed> {
                       end: .65,
                       child: RecordView(
                         table: 'banners',
+                        loading: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.screenPadding,
+                          ),
+                          child: SkeletonBox(
+                            height: AppSpacing.homeBannerHeight,
+                            radius: AppSpacing.radiusCard,
+                          ),
+                        ),
                         builder: (banners) => BannerCarousel(banners: banners),
                       ),
                     ),
@@ -236,6 +241,7 @@ class _HomeFeedState extends ConsumerState<_HomeFeed> {
                         ),
                         RecordView(
                           table: 'products',
+                          loading: _ProductRowLoading(section: section),
                           builder: (products) {
                             final filtered = section.productsFrom(products);
                             if (filtered.isEmpty) {
@@ -302,4 +308,77 @@ class _HomeFeedState extends ConsumerState<_HomeFeed> {
       ),
     );
   }
+}
+
+class _MemberLoading extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.screenPadding,
+      AppSpacing.homeHeroTop,
+      AppSpacing.screenPadding,
+      AppSpacing.lg,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            SkeletonBox(
+              width: AppSpacing.homeAvatar,
+              height: AppSpacing.homeAvatar,
+              radius: AppSpacing.radiusPill,
+            ),
+            SizedBox(width: AppSpacing.md),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(width: 100, height: 22),
+                SizedBox(height: AppSpacing.sm),
+                SkeletonBox(width: 64, height: 14),
+              ],
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.lg),
+        SkeletonBox(width: 170, height: 34, radius: AppSpacing.radiusPill),
+      ],
+    ),
+  );
+}
+
+class _ProductRowLoading extends StatelessWidget {
+  const new({required this.section});
+
+  final CatalogSection section;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: AppSpacing.productRowHeight,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding),
+      itemCount: 4,
+      separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+      itemBuilder: (context, index) => SizedBox(
+        width: section == CatalogSection.seasonal
+            ? AppSpacing.seasonalTileWidth
+            : AppSpacing.productTileWidth,
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SkeletonBox(
+              height: AppSpacing.productImageHeight,
+              radius: AppSpacing.radiusCard,
+            ),
+            SizedBox(height: AppSpacing.sm),
+            SkeletonBox(width: 110, height: 16),
+          ],
+        ),
+      ),
+    ),
+  );
 }

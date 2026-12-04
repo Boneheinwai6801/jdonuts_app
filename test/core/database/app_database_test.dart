@@ -80,7 +80,8 @@ void main() {
       final coconut = products.firstWhere((p) => p['id'] == 'p_coconut');
       expect(coconut['name'], 'Custom name');
       expect(coconut['priceMmk'], 777);
-      expect(coconut['imageAsset'], 'assets/images/cake_coconut.webp');
+      expect(coconut.containsKey('imageAsset'), isFalse);
+      expect(coconut['imageUrl'], contains('Cake%20Coconut.png'));
       expect(products.any((p) => p['id'] == 'p_monster_black'), isTrue);
       expect(
         (await upgraded.watchRecords('members').first).single['name'],
@@ -98,6 +99,35 @@ void main() {
             .read<int>('quantity'),
         3,
       );
+    },
+  );
+
+  test(
+    'version two catalog drops retired photos and preserves online URLs',
+    () async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.seed();
+      await db.customStatement(
+        "UPDATE seed_revisions SET revision = 2 WHERE id = 'catalog'",
+      );
+      await db.customStatement('UPDATE products SET payload = ? WHERE id = ?', [
+        jsonEncode({
+          'id': 'p_coconut',
+          'name': 'Existing product',
+          'imageAsset': 'assets/images/cake_coconut.webp',
+          'imageUrl': 'https://example.test/coconut.png',
+        }),
+        'p_coconut',
+      ]);
+
+      await db.seed();
+      final coconut = (await db.watchRecords('products').first).firstWhere(
+        (p) => p['id'] == 'p_coconut',
+      );
+      expect(coconut.containsKey('imageAsset'), isFalse);
+      expect(coconut['imageUrl'], 'https://example.test/coconut.png');
+      expect(coconut['name'], 'Existing product');
     },
   );
 }

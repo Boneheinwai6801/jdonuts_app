@@ -92,8 +92,7 @@ class AppDatabase extends _$AppDatabase {
       final revision = await customSelect(
         "SELECT revision FROM seed_revisions WHERE id = 'catalog'",
       ).getSingleOrNull();
-      final needsCatalogUpdate =
-          revision == null || revision.read<int>('revision') < 2;
+      final catalogRevision = revision?.read<int>('revision') ?? 0;
       for (var i = 0; i < files.length; i++) {
         final table = i == 0 ? 'members' : files[i];
         final count = await customSelect('SELECT COUNT(*) AS n FROM $table')
@@ -105,15 +104,16 @@ class AppDatabase extends _$AppDatabase {
           for (final row in rows) {
             await _writeSeedRow(table, row as Map<String, dynamic>);
           }
-        } else if (needsCatalogUpdate &&
-            (table == 'products' || table == 'banners' || table == 'shops')) {
+        } else if ((catalogRevision < 3 &&
+                (table == 'products' || table == 'banners')) ||
+            (catalogRevision < 2 && table == 'shops')) {
           for (final row in rows) {
             await _mergeCatalogRow(table, row as Map<String, dynamic>);
           }
         }
       }
       await customStatement(
-        "INSERT INTO seed_revisions (id, revision) VALUES ('catalog', 2) ON CONFLICT(id) DO UPDATE SET revision = excluded.revision",
+        "INSERT INTO seed_revisions (id, revision) VALUES ('catalog', 3) ON CONFLICT(id) DO UPDATE SET revision = excluded.revision",
       );
     });
     markTablesUpdated({members, products, banners, shops, challenges});
@@ -139,12 +139,28 @@ class AppDatabase extends _$AppDatabase {
     final current =
         jsonDecode(existing.read<String>('payload')) as Map<String, dynamic>;
     final legacy = seed['legacyImageAsset'];
-    if (legacy != null &&
-        current['imageAsset'] == legacy &&
-        current['imageUrl'] == null) {
-      current['imageAsset'] = seed['imageAsset'];
-      current['imageUrl'] = seed['imageUrl'];
-      if (table == 'banners') {
+    final imageAsset = current['imageAsset'];
+    final usesLegacyAsset = legacy != null && imageAsset == legacy;
+    const retiredProductAssets = {
+      'assets/images/cake_coconut.webp',
+      'assets/images/fancy_strawberry.webp',
+      'assets/images/filling_strawberry.webp',
+      'assets/images/frosted_chocolate.webp',
+      'assets/images/monster_black.webp',
+      'assets/images/monster_blue.webp',
+      'assets/images/monster_yellow.webp',
+    };
+    final needsLegacyUpgrade = usesLegacyAsset && current['imageUrl'] == null;
+    if (needsLegacyUpgrade ||
+        retiredProductAssets.contains(imageAsset) ||
+        (usesLegacyAsset && seed['imageAsset'] == null)) {
+      if (seed['imageAsset'] case final String replacement) {
+        current['imageAsset'] = replacement;
+      } else {
+        current.remove('imageAsset');
+      }
+      current['imageUrl'] ??= seed['imageUrl'];
+      if (table == 'banners' && needsLegacyUpgrade) {
         current['title'] = seed['title'];
         current['tag'] = seed['tag'];
       }

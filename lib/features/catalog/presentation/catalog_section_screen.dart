@@ -5,6 +5,7 @@ import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/core/theme/app_typography.dart';
+import 'package:jdonuts_app/core/widgets/skeleton_loading.dart';
 import 'package:jdonuts_app/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jdonuts_app/features/catalog/presentation/home_screen.dart';
 import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
@@ -94,6 +95,7 @@ class _CatalogSectionScreenState extends State<CatalogSectionScreen> {
             RecordView(
               table: 'products',
               sliver: true,
+              loading: const _CatalogGridLoading(),
               builder: (products) {
                 final items = widget.section
                     .productsFrom(products)
@@ -119,6 +121,47 @@ class _CatalogSectionScreenState extends State<CatalogSectionScreen> {
       ),
     );
   }
+}
+
+class _CatalogGridLoading extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(24, 48, 24, 24),
+    child: Column(
+      children: [
+        _CatalogLoadingRow(),
+        SizedBox(height: AppSpacing.lg),
+        _CatalogLoadingRow(),
+      ],
+    ),
+  );
+}
+
+class _CatalogLoadingRow extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (var column = 0; column < 2; column++) ...[
+        if (column != 0) const SizedBox(width: AppSpacing.md),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(aspectRatio: 1.1, child: SkeletonBox(radius: 16)),
+              SizedBox(height: AppSpacing.md),
+              SkeletonBox(height: 16),
+              SizedBox(height: AppSpacing.sm),
+              SkeletonBox(width: 64, height: 14),
+            ],
+          ),
+        ),
+      ],
+    ],
+  );
 }
 
 class _CatalogHeader extends StatelessWidget {

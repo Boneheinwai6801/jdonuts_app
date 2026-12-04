@@ -22,7 +22,6 @@ class MemberHeader extends StatelessWidget {
       'platinum' => l.platinum,
       _ => member['tier'] as String? ?? '',
     };
-    final photo = member['photoAsset'] as String?;
     return Padding(
       padding: const EdgeInsetsDirectional.only(
         start: AppSpacing.screenPadding,
@@ -37,17 +36,16 @@ class MemberHeader extends StatelessWidget {
               CircleAvatar(
                 radius: AppSpacing.homeAvatar / 2,
                 backgroundColor: AppColors.accent,
-                child: photo == null
-                    ? const _AvatarFallback()
-                    : ClipOval(
-                        child: Image.asset(
-                          photo,
-                          fit: BoxFit.cover,
-                          width: AppSpacing.homeAvatar,
-                          height: AppSpacing.homeAvatar,
-                          errorBuilder: (_, _, _) => const _AvatarFallback(),
-                        ),
-                      ),
+                child: ClipOval(
+                  child: SizedBox.square(
+                    dimension: AppSpacing.homeAvatar,
+                    child: CatalogImage(
+                      record: member,
+                      backgroundColor: AppColors.transparent,
+                      fallback: const Center(child: _AvatarFallback()),
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
