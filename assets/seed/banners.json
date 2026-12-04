@@ -12,6 +12,7 @@
     "title": "A little treat for every mood",
     "tag": "Fresh & tasty",
     "legacyImageAsset": "assets/images/banner2.png",
-    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1766808018869-Filling%20Strawberry.png&w=640&q=75"
+    "imageUrl": "https://jdonuts.com/_next/image?url=%2Fapi%2Fuploads%2F1766808018869-Filling%20Strawberry.png&w=640&q=75",
+    "imageAsset": "assets/offline/filling_strawberry.webp"
   }
 ]

@@ -1,5 +1,29 @@
 [
-  {"id":"c_1","title":"Eat 4 Coco donuts","progress":4,"goal":4,"rewardPts":100,"kind":"donut"},
-  {"id":"c_2","title":"Eat 4 Coco donuts","progress":1,"goal":4,"rewardPts":100,"kind":"donut"},
-  {"id":"c_3","title":"Drink 12 cups americano","progress":9,"goal":12,"rewardPts":100,"kind":"coffee"}
+  {
+    "id": "c_1",
+    "title": "Eat 4 Coco donuts",
+    "progress": 4,
+    "goal": 4,
+    "rewardPts": 100,
+    "kind": "donut",
+    "imageAsset": "assets/images/reward_donut.png"
+  },
+  {
+    "id": "c_2",
+    "title": "Eat 4 Coco donuts",
+    "progress": 1,
+    "goal": 4,
+    "rewardPts": 100,
+    "kind": "donut",
+    "imageAsset": "assets/images/reward_donut.png"
+  },
+  {
+    "id": "c_3",
+    "title": "Drink 12 cups americano",
+    "progress": 9,
+    "goal": 12,
+    "rewardPts": 100,
+    "kind": "coffee",
+    "imageAsset": "assets/images/reward_coffee.png"
+  }
 ]

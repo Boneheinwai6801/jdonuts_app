@@ -70,6 +70,9 @@ class CartItems extends Table {
 class AppDatabase extends _$AppDatabase {
   new() : super(driftDatabase(name: 'jdonuts'));
   new forTesting(super.e);
+
+  static const _seedRevision = 4;
+  static const _publicCatalog = {'products', 'banners', 'shops'};
   @override
   int get schemaVersion => 2;
   @override
@@ -100,21 +103,23 @@ class AppDatabase extends _$AppDatabase {
         final rows = values[i] is List
             ? values[i] as List<dynamic>
             : [values[i]];
-        if ((refresh && table != 'members') || count.read<int>('n') == 0) {
+        if ((refresh && _publicCatalog.contains(table)) ||
+            count.read<int>('n') == 0) {
           for (final row in rows) {
             await _writeSeedRow(table, row as Map<String, dynamic>);
           }
-        } else if ((catalogRevision < 3 &&
-                (table == 'products' || table == 'banners')) ||
-            (catalogRevision < 2 && table == 'shops')) {
+        } else if (catalogRevision < _seedRevision) {
           for (final row in rows) {
             await _mergeCatalogRow(table, row as Map<String, dynamic>);
           }
         }
       }
-      await customStatement(
-        "INSERT INTO seed_revisions (id, revision) VALUES ('catalog', 3) ON CONFLICT(id) DO UPDATE SET revision = excluded.revision",
-      );
+      if (catalogRevision < _seedRevision) {
+        await customStatement(
+          "INSERT INTO seed_revisions (id, revision) VALUES ('catalog', ?) ON CONFLICT(id) DO UPDATE SET revision = excluded.revision",
+          [_seedRevision],
+        );
+      }
     });
     markTablesUpdated({members, products, banners, shops, challenges});
   }
@@ -138,9 +143,8 @@ class AppDatabase extends _$AppDatabase {
     }
     final current =
         jsonDecode(existing.read<String>('payload')) as Map<String, dynamic>;
-    final legacy = seed['legacyImageAsset'];
-    final imageAsset = current['imageAsset'];
-    final usesLegacyAsset = legacy != null && imageAsset == legacy;
+    final assetKey = table == 'members' ? 'photoAsset' : 'imageAsset';
+    final oldAsset = current[assetKey];
     const retiredProductAssets = {
       'assets/images/cake_coconut.webp',
       'assets/images/fancy_strawberry.webp',
@@ -150,17 +154,22 @@ class AppDatabase extends _$AppDatabase {
       'assets/images/monster_blue.webp',
       'assets/images/monster_yellow.webp',
     };
-    final needsLegacyUpgrade = usesLegacyAsset && current['imageUrl'] == null;
-    if (needsLegacyUpgrade ||
-        retiredProductAssets.contains(imageAsset) ||
-        (usesLegacyAsset && seed['imageAsset'] == null)) {
-      if (seed['imageAsset'] case final String replacement) {
-        current['imageAsset'] = replacement;
-      } else {
-        current.remove('imageAsset');
-      }
+    final usesLegacyAsset =
+        oldAsset != null &&
+        (oldAsset == seed['legacyImageAsset'] ||
+            retiredProductAssets.contains(oldAsset));
+    final replacementAsset = seed[assetKey];
+    final oldUrl = current['imageUrl'];
+    final replacesUrl = oldUrl != null && oldUrl == seed['legacyImageUrl'];
+    final installAsset =
+        replacementAsset != null &&
+        replacementAsset != oldAsset &&
+        (oldAsset == null || usesLegacyAsset);
+    if (installAsset || replacesUrl) {
+      if (installAsset) current[assetKey] = replacementAsset;
+      if (replacesUrl) current.remove('imageUrl');
       current['imageUrl'] ??= seed['imageUrl'];
-      if (table == 'banners' && needsLegacyUpgrade) {
+      if (table == 'banners' && usesLegacyAsset && oldUrl == null) {
         current['title'] = seed['title'];
         current['tag'] = seed['tag'];
       }

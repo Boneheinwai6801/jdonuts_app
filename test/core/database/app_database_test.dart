@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jdonuts_app/core/database/app_database.dart';
+import 'package:jdonuts_app/core/database/catalog_refresh.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,12 +21,25 @@ void main() {
     await db.customStatement(
       "UPDATE products SET payload = '{}' WHERE id = 'p_coconut'",
     );
-    await db.seed(refresh: true);
+    await db.customStatement('UPDATE challenges SET payload = ? WHERE id = ?', [
+      jsonEncode({'id': 'c_1', 'progress': 7}),
+      'c_1',
+    ]);
+    final refresh = CatalogRefresh(db);
+    final pending = refresh.refresh();
+    expect(refresh.refresh(), same(pending));
+    await pending;
     expect(
       (await db.watchRecords('products').first).firstWhere(
         (p) => p['id'] == 'p_coconut',
       )['name'],
       'Coconut Donut',
+    );
+    expect(
+      (await db.watchRecords('challenges').first).firstWhere(
+        (record) => record['id'] == 'c_1',
+      )['progress'],
+      7,
     );
     await db.addToCart('p_coconut', 2);
     await db.addToCart('p_coconut', 1);
@@ -80,7 +95,7 @@ void main() {
       final coconut = products.firstWhere((p) => p['id'] == 'p_coconut');
       expect(coconut['name'], 'Custom name');
       expect(coconut['priceMmk'], 777);
-      expect(coconut.containsKey('imageAsset'), isFalse);
+      expect(coconut['imageAsset'], 'assets/offline/cake_coconut.webp');
       expect(coconut['imageUrl'], contains('Cake%20Coconut.png'));
       expect(products.any((p) => p['id'] == 'p_monster_black'), isTrue);
       expect(
@@ -103,7 +118,7 @@ void main() {
   );
 
   test(
-    'version two catalog drops retired photos and preserves online URLs',
+    'catalog upgrade installs offline photos and preserves online URLs',
     () async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
@@ -125,9 +140,32 @@ void main() {
       final coconut = (await db.watchRecords('products').first).firstWhere(
         (p) => p['id'] == 'p_coconut',
       );
-      expect(coconut.containsKey('imageAsset'), isFalse);
+      expect(coconut['imageAsset'], 'assets/offline/cake_coconut.webp');
       expect(coconut['imageUrl'], 'https://example.test/coconut.png');
       expect(coconut['name'], 'Existing product');
     },
   );
+
+  test('every cold-start record references a bundled image', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.seed();
+
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final bundled = manifest.listAssets().toSet();
+    for (final table in [
+      'products',
+      'banners',
+      'shops',
+      'members',
+      'challenges',
+    ]) {
+      final records = await db.watchRecords(table).first;
+      expect(records, isNotEmpty);
+      for (final record in records) {
+        final asset = record['imageAsset'] ?? record['photoAsset'];
+        expect(bundled, contains(asset), reason: "$table/${record['id']}");
+      }
+    }
+  });
 }

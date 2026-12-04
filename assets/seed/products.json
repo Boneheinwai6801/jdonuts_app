@@ -12,7 +12,8 @@
       "popular",
       "order_again"
     ],
-    "legacyImageAsset": "assets/images/coconut.png"
+    "legacyImageAsset": "assets/images/coconut.png",
+    "imageAsset": "assets/offline/cake_coconut.webp"
   },
   {
     "id": "p_strawberry",
@@ -26,7 +27,8 @@
     "sections": [
       "popular"
     ],
-    "legacyImageAsset": "assets/images/strawberry.png"
+    "legacyImageAsset": "assets/images/strawberry.png",
+    "imageAsset": "assets/offline/fancy_strawberry.webp"
   },
   {
     "id": "p_dalgona",
@@ -41,7 +43,8 @@
     "sections": [
       "popular",
       "order_again"
-    ]
+    ],
+    "imageAsset": "assets/offline/dalgona.webp"
   },
   {
     "id": "p_mistletoe",
@@ -55,7 +58,8 @@
     "description": "Seasonal box of assorted donuts.",
     "sections": [
       "seasonal"
-    ]
+    ],
+    "imageAsset": "assets/offline/mistletoe.webp"
   },
   {
     "id": "p_christmas",
@@ -69,7 +73,8 @@
     "description": "Family-size festive box.",
     "sections": [
       "seasonal"
-    ]
+    ],
+    "imageAsset": "assets/offline/christmas.webp"
   },
   {
     "id": "p_santa",
@@ -83,7 +88,8 @@
     "description": "Cookie set inspired by Santa.",
     "sections": [
       "order_again"
-    ]
+    ],
+    "imageAsset": "assets/offline/santa.webp"
   },
   {
     "id": "p_monster_black",
@@ -98,7 +104,8 @@
       "seasonal",
       "popular"
     ],
-    "sortOrder": 0
+    "sortOrder": 0,
+    "imageAsset": "assets/offline/monster_black.webp"
   },
   {
     "id": "p_monster_blue",
@@ -112,7 +119,8 @@
     "sections": [
       "seasonal"
     ],
-    "sortOrder": 1
+    "sortOrder": 1,
+    "imageAsset": "assets/offline/monster_blue.webp"
   },
   {
     "id": "p_monster_yellow",
@@ -126,7 +134,8 @@
     "sections": [
       "seasonal"
     ],
-    "sortOrder": 2
+    "sortOrder": 2,
+    "imageAsset": "assets/offline/monster_yellow.webp"
   },
   {
     "id": "p_frosted",
@@ -141,7 +150,8 @@
       "popular",
       "promotions"
     ],
-    "sortOrder": 1
+    "sortOrder": 1,
+    "imageAsset": "assets/offline/frosted_chocolate.webp"
   },
   {
     "id": "p_filling_strawberry",
@@ -157,6 +167,7 @@
       "order_again",
       "promotions"
     ],
-    "sortOrder": 2
+    "sortOrder": 2,
+    "imageAsset": "assets/offline/filling_strawberry.webp"
   }
 ]
