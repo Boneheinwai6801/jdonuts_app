@@ -115,19 +115,21 @@ class CatalogImage extends ConsumerWidget {
                 context,
                 AppMotion.imageFadeOut,
               ),
-              placeholder: (_, _) => LayoutBuilder(
-                builder: (context, constraints) => SkeletonLoading(
-                  child: SkeletonBox(
-                    width: constraints.hasBoundedWidth
-                        ? constraints.maxWidth
-                        : AppSpacing.xl * 2,
-                    height: constraints.hasBoundedHeight
-                        ? constraints.maxHeight
-                        : height ?? AppSpacing.xl * 2,
-                    radius: 0,
-                  ),
-                ),
-              ),
+              placeholder: (_, _) => asset != null && asset.isNotEmpty
+                  ? localImage()
+                  : LayoutBuilder(
+                      builder: (context, constraints) => SkeletonLoading(
+                        child: SkeletonBox(
+                          width: constraints.hasBoundedWidth
+                              ? constraints.maxWidth
+                              : AppSpacing.xl * 2,
+                          height: constraints.hasBoundedHeight
+                              ? constraints.maxHeight
+                              : height ?? AppSpacing.xl * 2,
+                          radius: 0,
+                        ),
+                      ),
+                    ),
               errorWidget: (_, _, _) => localImage(),
             )
           : localImage(),

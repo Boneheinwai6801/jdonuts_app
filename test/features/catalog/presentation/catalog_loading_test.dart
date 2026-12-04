@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
 void main() {
-  testWidgets('online image has a shimmer and a bundled error fallback', (
+  testWidgets('online images show bundled artwork or shimmer while loading', (
     tester,
   ) async {
     const url = 'https://example.test/donut.png';
@@ -30,6 +30,11 @@ void main() {
                 record: {'imageUrl': url, 'imageAsset': asset},
               ).build(context, ref) as Container;
               final network = image.child! as CachedNetworkImage;
+              final remoteOnly =
+                  (const CatalogImage(
+                        record: {'imageUrl': url},
+                      ).build(context, ref) as Container).child!
+                      as CachedNetworkImage;
               expect(network.imageUrl, url);
               return Column(
                 children: [
@@ -41,6 +46,10 @@ void main() {
                     dimension: 80,
                     child: network.errorWidget!(context, url, Exception()),
                   ),
+                  SizedBox.square(
+                    dimension: 80,
+                    child: remoteOnly.placeholder!(context, url),
+                  ),
                 ],
               );
             },
@@ -50,7 +59,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(Shimmer), findsOneWidget);
-    expect(find.image(const AssetImage(asset)), findsOneWidget);
+    expect(find.image(const AssetImage(asset)), findsNWidgets(2));
   });
 
   testWidgets('product skeleton is static when reduced motion is enabled', (
