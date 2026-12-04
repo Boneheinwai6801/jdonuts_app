@@ -1,6 +1,9 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jdonuts_app/core/router/app_router.dart';
 import 'package:jdonuts_app/core/theme/app_theme.dart';
+import 'package:jdonuts_app/features/settings/data/app_locale.dart';
 import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,11 +14,35 @@ class JDonutsApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
+      locale: ref.watch(appLocaleProvider).value,
       theme: AppTheme.light,
       routerConfig: ref.watch(appRouterProvider),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [
+        ...AppLocalizations.localizationsDelegates,
+        _BurmesePlatformFallback<MaterialLocalizations>(
+          DefaultMaterialLocalizations.delegate,
+        ),
+        _BurmesePlatformFallback<CupertinoLocalizations>(
+          DefaultCupertinoLocalizations.delegate,
+        ),
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
     );
   }
+}
+
+class _BurmesePlatformFallback<T> extends LocalizationsDelegate<T> {
+  const new(this.fallback);
+
+  final LocalizationsDelegate<T> fallback;
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'my';
+
+  @override
+  Future<T> load(Locale locale) => fallback.load(const Locale('en'));
+
+  @override
+  bool shouldReload(covariant _BurmesePlatformFallback<T> old) => false;
 }

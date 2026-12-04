@@ -17,5 +17,21 @@ abstract interface class AuthRepository {
   });
   Future<Result<void>> logIn(String phoneE164);
   Future<Result<bool>> hasActiveSession();
+  Future<Result<AuthProfile?>> activeProfile();
   Future<Result<void>> logOut();
+}
+
+class AuthProfile {
+  const new({
+    required this.phone,
+    required this.firstName,
+    required this.lastName,
+  });
+
+  final String phone;
+  final String firstName;
+  final String lastName;
+
+  String get fullName =>
+      [firstName, lastName].where((name) => name.isNotEmpty).join(' ');
 }

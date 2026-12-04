@@ -73,7 +73,12 @@ class _RewardsScreenState extends State<RewardsScreen>
             curve: AppMotion.enter,
           ).transform(time);
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               RecordView(
                 table: 'members',

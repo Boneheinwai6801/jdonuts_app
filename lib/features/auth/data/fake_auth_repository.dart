@@ -118,6 +118,24 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Result<AuthProfile?>> activeProfile() async {
+    try {
+      final phone = await store.read(_sessionKey);
+      if (phone == null) return const Success(null);
+      final user = (await _users())[phone] as Map<String, dynamic>?;
+      return Success(
+        AuthProfile(
+          phone: phone,
+          firstName: user?['firstName'] as String? ?? '',
+          lastName: user?['lastName'] as String? ?? '',
+        ),
+      );
+    } on Exception catch (error) {
+      return Err(StorageFailure(error.toString()));
+    }
+  }
+
+  @override
   Future<Result<void>> logOut() async {
     try {
       await store.delete(_sessionKey);

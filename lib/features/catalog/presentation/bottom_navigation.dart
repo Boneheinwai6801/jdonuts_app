@@ -19,162 +19,269 @@ class _NavigationMemory {
 
 class BottomNavigation extends ConsumerWidget {
   const new({required this.index, super.key});
+
   final int index;
 
-  /// The selected item takes this many "units" of width, others take 1.
-  static const double _selectedFlex = 2;
-
-  /// Height of the blue bar (excluding the bottom safe-area inset).
-  /// Increase for a taller bar, decrease for a shorter one.
-  static const double _barHeight = 88;
-
-  /// Vertical gap between the bar edge and the pill.
-  /// Increase to make the pill shorter inside the bar.
-  static const double _pillVerticalInset = AppSpacing.md;
+  static const double _barHeight = 79;
+  static const double _pillHeight = 50;
+  static const double _pillInset = 9;
+  static const double _iconSize = 18;
+  static const _barColor = Color(0xFF32C4E9);
+  static const _accentColor = Color(0xFFF359A1);
+  static const _outerCorners = BorderRadius.vertical(top: Radius.circular(22));
+  static const _innerCorners = BorderRadius.vertical(top: Radius.circular(21));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final labels = [l.home, l.rewards, l.menu, l.wallet, l.settings];
-    final icons = [
-      Icons.home_outlined,
-      Icons.card_giftcard, // swap for a crown icon/SVG
-      Icons.restaurant_menu, // swap for your round "menu" icon/SVG
-      Icons.account_balance_wallet_outlined,
-      Icons.settings_outlined,
+    const icons = [
+      CustomPaint(
+        size: Size.square(_iconSize),
+        painter: _NavSymbolPainter(_NavSymbol.home),
+      ),
+      CustomPaint(
+        size: Size.square(_iconSize),
+        painter: _NavSymbolPainter(_NavSymbol.crown),
+      ),
+      CustomPaint(
+        size: Size.square(_iconSize),
+        painter: _NavSymbolPainter(_NavSymbol.donut),
+      ),
+      Icon(Icons.account_balance_wallet_outlined, size: 20),
+      Icon(Icons.settings_outlined, size: 20),
     ];
+    const routes = [AppRoutes.home, AppRoutes.rewards, null, null, '/settings'];
     final memory = ref.read(_navigationProvider);
 
-    return DecoratedBox(
-      // Top half = primary color, bottom half = pink accent.
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppColors.primary,
-            AppColors.primary,
-            AppColors.accent,
-            AppColors.accent,
-          ],
-          stops: [0, 0.5, 0.5, 1],
+    return Stack(
+      children: [
+        const Positioned(
+          left: 0,
+          right: 0,
+          top: _barHeight / 2,
+          bottom: 0,
+          child: ColoredBox(color: _accentColor),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.only(left: 18, right: 18, top: 10),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: AppColors.navBlue,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(AppSpacing.radiusCard),
+        SafeArea(
+          top: false,
+          bottom: false,
+          minimum: const EdgeInsets.symmetric(horizontal: 20),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: _outerCorners,
             ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: _barHeight,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  // Total width = (items - 1) * 1 + selectedFlex units.
-                  final totalUnits = labels.length - 1 + _selectedFlex;
-                  final unit = constraints.maxWidth / totalUnits;
-
-                  // Left edge of item i given the current selection.
-                  double startOf(int i) =>
-                      i <= index ? unit * i : unit * (i - 1 + _selectedFlex);
-
-                  return Stack(
-                    children: [
-                      // Animated pill
-                      TweenAnimationBuilder<double>(
-                        tween: Tween(
-                          begin: startOf(memory.previous),
-                          end: startOf(index),
-                        ),
-                        duration: AppMotion.resolve(context, AppMotion.medium),
-                        curve: AppMotion.emphasized,
-                        builder: (context, left, _) => Positioned(
-                          left: left + AppSpacing.xs,
-                          width: unit * _selectedFlex - AppSpacing.xs * 2,
-                          top: _pillVerticalInset,
-                          bottom: _pillVerticalInset,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: AppColors.accent,
-                              border: Border.all(color: AppColors.surface),
-                              borderRadius: BorderRadius.circular(
-                                AppSpacing.radiusPill,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      // Items fill the stack so they center vertically
-                      Positioned.fill(
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < labels.length; i++)
-                              Expanded(
-                                flex: i == index ? 2 : 1,
-                                child: Semantics(
-                                  button: true,
-                                  selected: i == index,
-                                  label: labels[i],
-                                  child: InkWell(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 1, top: 1, right: 1),
+              child: Material(
+                color: _barColor,
+                borderRadius: _innerCorners,
+                clipBehavior: Clip.antiAlias,
+                child: SafeArea(
+                  top: false,
+                  left: false,
+                  right: false,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 7, end: 2),
+                    child: SizedBox(
+                      height: _barHeight - 1,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          // The selected tab occupies two slots.
+                          final slot =
+                              constraints.maxWidth / (labels.length + 1);
+                          return Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              TweenAnimationBuilder<double>(
+                                tween: Tween<double>(
+                                  begin: memory.previous * slot,
+                                  end: index * slot,
+                                ),
+                                duration: AppMotion.resolve(
+                                  context,
+                                  AppMotion.medium,
+                                ),
+                                curve: AppMotion.emphasized,
+                                builder: (context, start, child) =>
+                                    PositionedDirectional(
+                                      start: start + _pillInset,
+                                      width: slot * 2 - _pillInset * 2,
+                                      height: _pillHeight,
+                                      child: child!,
+                                    ),
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: _accentColor,
+                                    border: Border.all(
+                                      color: AppColors.surface,
+                                    ),
                                     borderRadius: BorderRadius.circular(
                                       AppSpacing.radiusPill,
-                                    ),
-                                    onTap: () {
-                                      if (i == 2 || i == 3) {
-                                        showPlaceholderSheet(
-                                          context,
-                                          labels[i],
-                                        );
-                                        return;
-                                      }
-                                      memory.previous = index;
-                                      if (i == 0) context.go(AppRoutes.home);
-                                      if (i == 1) context.go(AppRoutes.rewards);
-                                      if (i == 4) context.go('/settings');
-                                    },
-                                    child: Center(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            icons[i],
-                                            color: AppColors.surface,
-                                          ),
-                                          if (i == index) ...[
-                                            const SizedBox(
-                                              width: AppSpacing.xs,
-                                            ),
-                                            Flexible(
-                                              child: Text(
-                                                labels[i],
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: AppTypography.navigation,
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                          ],
-                        ),
+                              Positioned.fill(
+                                child: IconTheme.merge(
+                                  data: const IconThemeData(
+                                    color: AppColors.surface,
+                                    size: _iconSize,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      for (var i = 0; i < labels.length; i++)
+                                        Expanded(
+                                          flex: i == index ? 2 : 1,
+                                          child: _NavTab(
+                                            label: labels[i],
+                                            icon: icons[i],
+                                            selected: i == index,
+                                            onTap: () {
+                                              final route = routes[i];
+                                              if (route == null) {
+                                                showPlaceholderSheet(
+                                                  context,
+                                                  labels[i],
+                                                );
+                                              } else if (i != index) {
+                                                memory.previous = index;
+                                                context.go(route);
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
-                    ],
-                  );
-                },
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
+}
+
+class _NavTab extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final Widget icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    label: label,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+      onTap: onTap,
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            icon,
+            if (selected) ...[
+              const SizedBox(width: 8),
+              Flexible(
+                child: ExcludeSemantics(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.navigation.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: .4,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+enum _NavSymbol { home, crown, donut }
+
+class _NavSymbolPainter extends CustomPainter {
+  const new(this.symbol);
+
+  final _NavSymbol symbol;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 20, size.height / 20);
+    final outline = Paint()
+      ..color = AppColors.surface
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.65
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    switch (symbol) {
+      case _NavSymbol.home:
+        final house = Path()
+          ..moveTo(3, 8.2)
+          ..lineTo(10, 2.4)
+          ..lineTo(17, 8.2)
+          ..lineTo(17, 17.8)
+          ..lineTo(3, 17.8)
+          ..close()
+          ..moveTo(7.5, 17.8)
+          ..lineTo(7.5, 12.4)
+          ..lineTo(12.5, 12.4)
+          ..lineTo(12.5, 17.8);
+        canvas.drawPath(house, outline);
+      case _NavSymbol.crown:
+        final crown = Path()
+          ..moveTo(2.8, 8.4)
+          ..lineTo(5.1, 16.9)
+          ..lineTo(14.9, 16.9)
+          ..lineTo(17.2, 8.4)
+          ..lineTo(13, 10.9)
+          ..lineTo(10, 4.8)
+          ..lineTo(7, 10.9)
+          ..close();
+        canvas
+          ..drawPath(crown, outline)
+          ..drawCircle(const Offset(2.4, 7.3), 1.2, outline)
+          ..drawCircle(const Offset(10, 3.6), 1.2, outline)
+          ..drawCircle(const Offset(17.6, 7.3), 1.2, outline);
+      case _NavSymbol.donut:
+        final icing = Path()
+          ..moveTo(1.6, 10.2)
+          ..quadraticBezierTo(3.7, 12.5, 7.1, 11.1)
+          ..moveTo(12.9, 11.1)
+          ..quadraticBezierTo(16.3, 9.7, 18.4, 10.2);
+        canvas
+          ..drawCircle(const Offset(10, 10), 8.5, outline)
+          ..drawCircle(const Offset(10, 10), 2.9, outline)
+          ..drawPath(icing, outline);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _NavSymbolPainter oldDelegate) =>
+      oldDelegate.symbol != symbol;
 }

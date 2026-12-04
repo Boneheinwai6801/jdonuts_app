@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jdonuts_app/app.dart';
+import 'package:jdonuts_app/core/database/app_database.dart';
+import 'package:jdonuts_app/core/network/connectivity_service.dart';
 import 'package:jdonuts_app/features/auth/data/auth_providers.dart';
 import 'package:jdonuts_app/features/auth/data/fake_auth_repository.dart';
 import 'package:jdonuts_app/features/auth/data/session_store.dart';
@@ -23,6 +27,71 @@ class TestStore implements SessionStore {
 }
 
 void main() {
+  testWidgets('restore account name and persist the Settings language', (
+    tester,
+  ) async {
+    const phone = '+95912345678';
+    final store = TestStore();
+    store.data
+      ..['session'] = phone
+      ..['users'] = jsonEncode({
+        phone: {'firstName': 'May', 'lastName': 'Thu'},
+      });
+
+    Future<void> launch() => tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sessionStoreProvider.overrideWithValue(store),
+          onlineProvider.overrideWith((ref) => Stream.value(true)),
+          recordsProvider('members').overrideWith(
+            (ref) => Stream.value([
+              {
+                'name': 'Seed member',
+                'tier': 'silver',
+                'pointsToNextTier': 500,
+                'notificationCount': 2,
+              },
+            ]),
+          ),
+          for (final table in ['banners', 'products', 'shops'])
+            recordsProvider(table).overrideWith((ref) => Stream.value([])),
+        ],
+        child: const JDonutsApp(),
+      ),
+    );
+
+    await launch();
+    await tester.pumpAndSettle();
+    expect(find.text('May Thu'), findsOneWidget);
+    expect(find.text('Seed member'), findsNothing);
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics && widget.properties.label == 'Settings',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('May Thu'), findsOneWidget);
+    expect(find.text(phone), findsOneWidget);
+    final burmese = find.text('မြန်မာ');
+    await tester.ensureVisible(burmese);
+    await tester.pumpAndSettle();
+    await tester.tap(burmese);
+    await tester.pumpAndSettle();
+    expect(find.text('အက်ပ် ဘာသာစကား'), findsOneWidget);
+    expect(find.text(phone), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await launch();
+    await tester.pumpAndSettle();
+    expect(find.text('May Thu'), findsOneWidget);
+    expect(
+      Localizations.localeOf(tester.element(find.text('May Thu'))),
+      const Locale('my'),
+    );
+  });
+
   testWidgets('phone validation and OTP failure are shown', (tester) async {
     final store = TestStore();
     final repository = FakeAuthRepository(store, delay: Duration.zero);

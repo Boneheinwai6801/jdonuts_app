@@ -71,7 +71,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Nothing here yet'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.restaurant_menu));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.label == 'Menu',
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Coming soon'), findsOneWidget);

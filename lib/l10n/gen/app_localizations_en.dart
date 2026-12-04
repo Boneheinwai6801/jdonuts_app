@@ -130,6 +130,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get settingsLanguage => 'App language';
+
+  @override
+  String get accountProfile => 'Your account';
+
+  @override
   String get menu => 'Menu';
 
   @override

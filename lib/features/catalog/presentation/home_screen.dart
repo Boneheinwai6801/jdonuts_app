@@ -1,11 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:jdonuts_app/core/database/app_database.dart';
 import 'package:jdonuts_app/core/motion/app_motion.dart';
 import 'package:jdonuts_app/core/network/connectivity_service.dart';
-import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/core/widgets/entrance.dart';
@@ -29,25 +28,33 @@ Future<void> _refreshOnReconnect(AppDatabase db) async {
 }
 
 class MainScaffold extends ConsumerWidget {
-  const new({required this.index, required this.child, super.key});
+  const new({
+    required this.index,
+    required this.child,
+    this.backgroundColor = AppColors.homeBackground,
+    super.key,
+  });
   final int index;
   final Widget child;
+  final Color backgroundColor;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final offline = ref.watch(onlineProvider).value == false;
     ref.listen(onlineProvider, (previous, next) {
       if (previous?.value == false && next.value == true) {
         unawaited(_refreshOnReconnect(ref.read(databaseProvider)));
       }
     });
     return Scaffold(
-      backgroundColor: index == 0
-          ? AppColors.homeSky
-          : AppColors.homeBackground,
+      extendBody: true,
+      backgroundColor: backgroundColor,
       body: SafeArea(
+        top: index != 0 || offline,
+        bottom: false,
         child: Column(
           children: [
-            if (ref.watch(onlineProvider).value == false)
+            if (offline)
               Container(
                 width: double.infinity,
                 color: AppColors.error,
@@ -99,151 +106,196 @@ class RecordView extends ConsumerWidget {
       );
 }
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends StatelessWidget {
   const new({super.key});
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) =>
+      const MainScaffold(index: 0, child: _HomeFeed());
+}
+
+class _HomeFeed extends ConsumerStatefulWidget {
+  const new();
+
+  @override
+  ConsumerState<_HomeFeed> createState() => _HomeFeedState();
+}
+
+class _HomeFeedState extends ConsumerState<_HomeFeed> {
+  static const double _heroScrollFraction = 1 / 3;
+  final _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return MainScaffold(
-      index: 0,
-      child: RefreshIndicator(
-        onRefresh: () async {
-          if (ref.read(onlineProvider).value == true) {
-            await ref.read(databaseProvider).seed(refresh: true);
-          }
-        },
-        child: ListView(
-          children: [
-            ColoredBox(
-              color: AppColors.homeSky,
-              child: Column(
-                children: [
-                  RecordView(
-                    table: 'members',
-                    builder: (members) => members.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.all(AppSpacing.lg),
-                            child: Text(l.noItems),
-                          )
-                        : MemberHeader(member: members.first),
+    final topInset = MediaQuery.paddingOf(context).top;
+    final members = ref.watch(recordsProvider('members')).value;
+    final session = ref.watch(sessionProvider);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final feed = RefreshIndicator(
+      edgeOffset: topInset,
+      onRefresh: () async {
+        if (ref.read(onlineProvider).value == true) {
+          await ref.read(databaseProvider).seed(refresh: true);
+        }
+      },
+      child: ListView(
+        controller: _scrollController,
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          ClipRect(
+            child: AnimatedBuilder(
+              animation: _scrollController,
+              builder: (context, child) {
+                final offset = _scrollController.hasClients
+                    ? _scrollController.offset
+                    : 0.0;
+                // Keep the translated hero clipped at the catalog's top edge.
+                return Transform.translate(
+                  offset: Offset(
+                    0,
+                    reduceMotion || offset <= 0
+                        ? 0
+                        : offset * (1 - _heroScrollFraction),
                   ),
-                  Entrance(
-                    begin: .1,
-                    end: .65,
-                    child: RecordView(
-                      table: 'banners',
-                      builder: (banners) => BannerCarousel(banners: banners),
+                  child: child,
+                );
+              },
+              child: ColoredBox(
+                color: AppColors.homeSky,
+                child: Column(
+                  children: [
+                    SizedBox(height: topInset),
+                    RecordView(
+                      table: 'members',
+                      builder: (members) => members.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: Text(l.noItems),
+                            )
+                          : ListenableBuilder(
+                              listenable: session,
+                              builder: (context, _) => MemberHeader(
+                                member: members.first,
+                                accountName: session.profile?.fullName,
+                              ),
+                            ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            ColoredBox(
-              color: AppColors.homeBackground,
-              child: Column(
-                children: [
-                  for (final entry in [
-                    ('seasonal', l.seasonalHomeTitle),
-                    ('popular', l.popularHomeTitle),
-                    ('order_again', l.orderAgain),
-                    ('promotions', l.seasonalPromotions),
-                  ].indexed)
                     Entrance(
-                      begin: .2 + entry.$1 * .12,
-                      end: (.65 + entry.$1 * .12).clamp(0.0, 1.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SectionHeader(entry.$2.$2, showChevron: true),
-                          RecordView(
-                            table: 'products',
-                            builder: (products) {
-                              final filtered =
-                                  products
-                                      .where(
-                                        (p) => (p['sections'] as List<dynamic>)
-                                            .contains(entry.$2.$1),
-                                      )
-                                      .toList()
-                                    ..sort(
-                                      (a, b) =>
-                                          ((a['sortOrder'] as int?) ?? 1000)
-                                              .compareTo(
-                                                (b['sortOrder'] as int?) ??
-                                                    1000,
-                                              ),
-                                    );
-                              if (filtered.isEmpty) {
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.screenPadding,
-                                  ),
-                                  child: Text(l.noItems),
-                                );
-                              }
-                              return SizedBox(
-                                height: AppSpacing.productRowHeight,
-                                child: ListView.separated(
-                                  scrollDirection: Axis.horizontal,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.screenPadding,
-                                  ),
-                                  itemCount: filtered.length,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(width: AppSpacing.md),
-                                  itemBuilder: (context, index) => ProductTile(
-                                    product: filtered[index],
-                                    section: entry.$2.$1,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
+                      begin: .1,
+                      end: .65,
+                      child: RecordView(
+                        table: 'banners',
+                        builder: (banners) => BannerCarousel(banners: banners),
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
             ),
-            RecordView(
-              table: 'shops',
-              builder: (shops) => ShopsSection(shops: shops),
+          ),
+          ColoredBox(
+            color: AppColors.homeBackground,
+            child: Column(
+              children: [
+                for (final entry in [
+                  ('seasonal', l.seasonalHomeTitle),
+                  ('popular', l.popularHomeTitle),
+                  ('order_again', l.orderAgain),
+                  ('promotions', l.seasonalPromotions),
+                ].indexed)
+                  Entrance(
+                    begin: .2 + entry.$1 * .12,
+                    end: (.65 + entry.$1 * .12).clamp(0.0, 1.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SectionHeader(entry.$2.$2, showChevron: true),
+                        RecordView(
+                          table: 'products',
+                          builder: (products) {
+                            final filtered =
+                                products
+                                    .where(
+                                      (p) => (p['sections'] as List<dynamic>)
+                                          .contains(entry.$2.$1),
+                                    )
+                                    .toList()
+                                  ..sort(
+                                    (a, b) => ((a['sortOrder'] as int?) ?? 1000)
+                                        .compareTo(
+                                          (b['sortOrder'] as int?) ?? 1000,
+                                        ),
+                                  );
+                            if (filtered.isEmpty) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.screenPadding,
+                                ),
+                                child: Text(l.noItems),
+                              );
+                            }
+                            return SizedBox(
+                              height: AppSpacing.productRowHeight,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.screenPadding,
+                                ),
+                                itemCount: filtered.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: AppSpacing.md),
+                                itemBuilder: (context, index) => ProductTile(
+                                  product: filtered[index],
+                                  section: entry.$2.$1,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+          RecordView(
+            table: 'shops',
+            builder: (shops) => ShopsSection(shops: shops),
+          ),
+        ],
+      ),
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: AppColors.transparent,
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          feed,
+          if (members != null && members.isNotEmpty)
+            PositionedDirectional(
+              top: topInset + AppSpacing.homeHeroTop,
+              end: 0,
+              height: AppSpacing.homeAvatar,
+              child: IgnorePointer(
+                child: Center(
+                  child: HomeNotificationBadge(
+                    count: members.first['notificationCount'],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
-}
-
-class SettingsScreen extends ConsumerWidget {
-  const new({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => MainScaffold(
-    index: 4,
-    child: ListView(
-      children: [
-        ListTile(
-          title: Text(AppLocalizations.of(context).logOut),
-          leading: const Icon(Icons.logout),
-          onTap: () async {
-            final result = await ref.read(sessionProvider).logOut();
-            if (context.mounted) {
-              if (result.isSuccess) {
-                context.go(AppRoutes.onboarding);
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      AppLocalizations.of(context).somethingWentWrong,
-                    ),
-                  ),
-                );
-              }
-            }
-          },
-        ),
-      ],
-    ),
-  );
 }

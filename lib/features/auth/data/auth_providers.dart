@@ -26,6 +26,7 @@ class SessionState extends ChangeNotifier {
   new(this.repository);
   final AuthRepository repository;
   bool? loggedIn;
+  AuthProfile? profile;
   Object? error;
   bool _disposed = false;
 
@@ -36,12 +37,14 @@ class SessionState extends ChangeNotifier {
   }
 
   Future<void> restore() async {
-    final result = await repository.hasActiveSession();
+    final result = await repository.activeProfile();
     switch (result) {
-      case Success<bool>(:final value):
-        loggedIn = value;
+      case Success<AuthProfile?>(:final value):
+        profile = value;
+        loggedIn = value != null;
         error = null;
-      case Err<bool>(:final failure):
+      case Err<AuthProfile?>(:final failure):
+        profile = null;
         loggedIn = false;
         error = failure;
     }
@@ -50,10 +53,7 @@ class SessionState extends ChangeNotifier {
 
   Future<Result<void>> logIn(String phone) async {
     final result = await repository.logIn(phone);
-    if (result.isSuccess) {
-      loggedIn = true;
-      notifyListeners();
-    }
+    if (result.isSuccess) await restore();
     return result;
   }
 
@@ -70,8 +70,13 @@ class SessionState extends ChangeNotifier {
       dateOfBirth: dateOfBirth,
     );
     if (result.isSuccess) {
+      profile = AuthProfile(
+        phone: phone,
+        firstName: firstName,
+        lastName: lastName,
+      );
       loggedIn = true;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
     return result;
   }
@@ -79,8 +84,9 @@ class SessionState extends ChangeNotifier {
   Future<Result<void>> logOut() async {
     final result = await repository.logOut();
     if (result.isSuccess) {
+      profile = null;
       loggedIn = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
     return result;
   }

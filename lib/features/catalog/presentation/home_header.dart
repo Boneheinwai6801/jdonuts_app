@@ -10,8 +10,9 @@ import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MemberHeader extends StatelessWidget {
-  const new({required this.member, super.key});
+  const new({required this.member, this.accountName, super.key});
   final Map<String, dynamic> member;
+  final String? accountName;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -23,11 +24,10 @@ class MemberHeader extends StatelessWidget {
     };
     final photo = member['photoAsset'] as String?;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenPadding,
-        AppSpacing.homeHeroTop,
-        0,
-        AppSpacing.lg,
+      padding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.screenPadding,
+        top: AppSpacing.homeHeroTop,
+        bottom: AppSpacing.lg,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +55,9 @@ class MemberHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      member['name'] as String,
+                      accountName?.isNotEmpty == true
+                          ? accountName!
+                          : member['name'] as String,
                       style: AppTypography.homeName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -64,35 +66,7 @@ class MemberHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                decoration: const BoxDecoration(
-                  color: AppColors.badge,
-                  borderRadius: BorderRadius.horizontal(
-                    left: Radius.circular(AppSpacing.radiusPill),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.notifications_none,
-                      color: AppColors.surface,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    CircleAvatar(
-                      radius: AppSpacing.sm,
-                      backgroundColor: AppColors.surface,
-                      child: Text(
-                        '${member['notificationCount']}',
-                        style: AppTypography.caption,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const SizedBox(width: HomeNotificationBadge.width),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -118,6 +92,46 @@ class MemberHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+class HomeNotificationBadge extends StatelessWidget {
+  const new({required this.count, super.key});
+
+  static const double _iconSize = 24;
+  static const double width =
+      _iconSize + AppSpacing.xs + 2 * (AppSpacing.sm + AppSpacing.md);
+
+  final Object? count;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppSpacing.md,
+      vertical: AppSpacing.sm,
+    ),
+    decoration: const BoxDecoration(
+      color: AppColors.badge,
+      borderRadius: BorderRadiusDirectional.horizontal(
+        start: Radius.circular(AppSpacing.radiusPill),
+      ),
+    ),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.notifications_none,
+          size: _iconSize,
+          color: AppColors.surface,
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        CircleAvatar(
+          radius: AppSpacing.sm,
+          backgroundColor: AppColors.surface,
+          child: Text('$count', style: AppTypography.caption),
+        ),
+      ],
+    ),
+  );
 }
 
 class _AvatarFallback extends StatelessWidget {

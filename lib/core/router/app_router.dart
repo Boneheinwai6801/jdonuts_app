@@ -9,6 +9,7 @@ import 'package:jdonuts_app/features/auth/presentation/welcome_screen.dart';
 import 'package:jdonuts_app/features/catalog/presentation/home_screen.dart';
 import 'package:jdonuts_app/features/catalog/presentation/product_screen.dart';
 import 'package:jdonuts_app/features/rewards/presentation/rewards_screen.dart';
+import 'package:jdonuts_app/features/settings/presentation/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {

@@ -131,6 +131,12 @@ class AppLocalizationsMy extends AppLocalizations {
   String get settings => 'ဆက်တင်';
 
   @override
+  String get settingsLanguage => 'အက်ပ် ဘာသာစကား';
+
+  @override
+  String get accountProfile => 'သင့်အကောင့်';
+
+  @override
   String get menu => 'မီနူး';
 
   @override
