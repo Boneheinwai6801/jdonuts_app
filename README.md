@@ -1,6 +1,6 @@
 # J'Donuts
 
-A Flutter customer-app prototype with a fake phone authentication flow and a locally seeded catalog.
+A Flutter customer-app prototype with fake phone authentication, a locally seeded catalog, and an animated Rewards screen.
 
 ## Run
 
@@ -19,9 +19,9 @@ The fake OTP is **123456**. Register a phone number first, then use the same num
 
 `lib/core` contains design tokens, shared controls, routing, connectivity and the Drift database. `lib/features/auth` separates the repository contract and validators from secure-storage and presentation code. `lib/features/catalog` contains Home and product detail; `lib/features/rewards` contains Rewards. Localized UI strings are in `lib/l10n`, and initial data is in `assets/seed`.
 
-Riverpod provides dependencies and database streams, allowing repositories and connectivity to be replaced in tests. go_router refreshes its guard when the session changes. Authentication users and sessions are stored in secure storage. The catalog is read from Drift; the seed files are inserted in a transaction on first use. A versioned catalog update adds the new sample products while preserving existing member and cart data. A mock refresh reapplies catalog seed data on pull-to-refresh and connectivity recovery while preserving the member record. The connectivity check combines network interface status with an HTTP reachability check.
+Riverpod provides dependencies and database streams, allowing repositories and connectivity to be replaced in tests. go_router refreshes its guard when the session changes. Authentication users and sessions are stored in secure storage. The catalog is read from Drift; the seed files are inserted in a transaction on first use. Versioned catalog updates preserve existing member and cart data and remove references to retired product photo assets. A mock refresh reapplies catalog seed data on pull-to-refresh and connectivity recovery while preserving the member record. The connectivity check combines network interface status with an HTTP reachability check.
 
-Home and Rewards use the same member record from `member.json`, resolving the differing member values in the supplied mock-ups.
+Home and Rewards read the same membership data from Drift. Home and Settings display the signed-in account name, and Settings also shows the saved phone number. Settings stores the English or Burmese preference locally. Product photos load from the catalog URLs through CachedNetworkImage. Previously downloaded photos can be served from the disk cache, and unavailable photos show a placeholder.
 
 ## Verification
 
@@ -33,21 +33,21 @@ flutter build apk --release
 flutter build ios --simulator
 ```
 
-The integration test exercises registration, Home, and product detail. It passed on a connected Android 16 device.
+The unit and widget suite has 37 passing tests. The integration test exercises registration, Home, and product detail. An earlier revision passed on a connected Android 16 device. This revision still needs a device integration run, an airplane-mode recording, and fresh Android release and iOS Simulator builds.
 
 ## Animations
 
-Onboarding uses the supplied logo with staggered entrances; welcome tiles and title enter in sequence. Registration screens slide and fade, the progress ring changes to a check, and incorrect OTP input shakes. Buttons scale on press and cross-fade into loading. Home sections enter in order, the banner carousel advances automatically, product images use Hero transitions, and quantity changes animate. The bottom navigation pill slides between selected destinations.
+Onboarding and Welcome animate their content on entry. Registration screens slide and fade, the progress ring changes to a check, and incorrect OTP input shakes. Home sections enter in order, the banner carousel advances automatically, and the feed scrolls past the hero at a different rate. Product images use Hero transitions, quantity changes animate, and the bottom navigation pill slides between selected destinations.
 
-Rewards uses one controller for the points count and ring, tier ladder, badge, staggered challenge cards and completed-challenge pulse. Challenge progress is painted in segments for donuts and as an arc for coffee. Reduced motion disables or shortens these animations.
+Rewards animates the points count and ring, staggers challenge cards, and pulses completed challenges. Donut and coffee artwork show challenge progress. Reduce Motion skips route and image transitions, pauses the carousel, replaces animated loading feedback with static indicators, and shows Rewards at its final points value.
 
 ## Known gaps
 
-- Selected product images are bundled from the [J’Donuts menu](https://jdonuts.com/en/menu), with their source URLs retained in seed data. The storefront photo is a generic online sample, not a verified photo of each listed branch. Some older products and the member avatar still use fallback artwork. Product codes and some prices remain prototype data.
-- Layout and artwork are approximations of the client mock-ups, and a profile-mode 60 fps measurement has not been performed.
+- Catalog data is available offline. A fresh install in airplane mode shows placeholders for product photos because the bundled product photos were removed. Some products have no online photo URL. The storefront photo is a generic online sample, and product codes and some prices remain prototype data.
+- Layout and artwork are approximations of the client mock-ups. The Rewards tier ladder and tab indicator are static, and profile-mode frame rate has not been measured.
 - The OTP control displays six boxes backed by one text field. It supports numeric entry, backspace, paste, autofill, clearing and error shake, but does not use six independently focusable fields.
 - Social, legal, Menu and Wallet actions show placeholder sheets; they are not integrations.
-- Burmese localization has not been professionally reviewed; a few legal/provider strings remain in English.
+- Burmese localization has not been professionally reviewed; some platform control labels use an English fallback.
 - The reachability check uses Google's 204 endpoint, which may be unavailable in some networks. Refresh is a local mock, not a server sync.
 - Session restoration and refresh failures need more complete user-facing handling.
 - Small-screen Home and Rewards widget tests cover 1.3 text scaling. Broader accessibility and screen-size coverage, and the integration flow on iOS, still need verification on target devices.
