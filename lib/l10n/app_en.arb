@@ -114,7 +114,17 @@
   "silver": "Silver",
   "gold": "Gold",
   "platinum": "Platinum",
-  "currentTier": "Current tier",
+  "currentTier": "You’re here now",
+  "rewardsTitle": "J’ Donuts Rewards",
+  "rewardTotalPoints": "Total points",
+  "rewardTierUpcoming": "You’ll be here soon",
+  "rewardTierRemaining": "{points} pts remaining to become {tier}",
+  "@rewardTierRemaining": {
+    "placeholders": {
+      "points": {"type": "String"},
+      "tier": {"type": "String"}
+    }
+  },
   "wallet": "Wallet",
   "tierProgress": "{amount} points to next tier",
   "@tierProgress": {

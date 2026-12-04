@@ -109,6 +109,10 @@
   "currentTier": "လက်ရှိအဆင့်",
   "increaseQuantity": "အရေအတွက် တိုးရန်",
   "decreaseQuantity": "အရေအတွက် လျှော့ရန်",
+  "rewardsTitle": "ဂျေဒိုးနပ် ဆုလက်ဆောင်များ",
+  "rewardTotalPoints": "စုစုပေါင်း အမှတ်များ",
+  "rewardTierUpcoming": "မကြာမီ ဤအဆင့်သို့ ရောက်ပါမည်",
+  "rewardTierRemaining": "{tier} အဆင့်သို့ ရောက်ရန် {points} မှတ် လိုပါသည်",
   "wallet": "ပိုက်ဆံအိတ်",
   "tierProgress": "နောက်အဆင့်သို့ {amount} မှတ် လိုအပ်သည်",
   "@tierProgress": {

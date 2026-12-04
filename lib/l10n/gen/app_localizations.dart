@@ -539,8 +539,32 @@ abstract class AppLocalizations {
   /// No description provided for @currentTier.
   ///
   /// In en, this message translates to:
-  /// **'Current tier'**
+  /// **'You’re here now'**
   String get currentTier;
+
+  /// No description provided for @rewardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'J’ Donuts Rewards'**
+  String get rewardsTitle;
+
+  /// No description provided for @rewardTotalPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Total points'**
+  String get rewardTotalPoints;
+
+  /// No description provided for @rewardTierUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'You’ll be here soon'**
+  String get rewardTierUpcoming;
+
+  /// No description provided for @rewardTierRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts remaining to become {tier}'**
+  String rewardTierRemaining(String points, String tier);
 
   /// No description provided for @wallet.
   ///

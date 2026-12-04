@@ -18,6 +18,7 @@ void main() {
       'tier': 'silver',
       'tierProgress': .72,
       'totalPoints': 680000,
+      'pointsToNextTier': 500,
       'rewardsBadgeCount': 3,
     };
     final challenges = <Map<String, dynamic>>[
@@ -62,12 +63,17 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     expect(find.textContaining('680,000'), findsOneWidget);
+    expect(find.text('Total points'), findsOneWidget);
     expect(find.text('Silver'), findsOneWidget);
+    expect(find.text('500 pts remaining to become Gold'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('4/4'), 150);
     expect(find.text('4/4'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.scrollUntilVisible(find.text('Gift'), -150);
-    await tester.tap(find.text('Gift'));
+    final gift = find.text('Gift');
+    await tester.scrollUntilVisible(gift, -150);
+    await Scrollable.ensureVisible(tester.element(gift), alignment: .35);
+    await tester.pump();
+    await tester.tap(gift);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Nothing here yet'), findsOneWidget);

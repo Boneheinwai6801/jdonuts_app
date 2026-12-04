@@ -245,6 +245,20 @@ class AppLocalizationsMy extends AppLocalizations {
   String get currentTier => 'လက်ရှိအဆင့်';
 
   @override
+  String get rewardsTitle => 'ဂျေဒိုးနပ် ဆုလက်ဆောင်များ';
+
+  @override
+  String get rewardTotalPoints => 'စုစုပေါင်း အမှတ်များ';
+
+  @override
+  String get rewardTierUpcoming => 'မကြာမီ ဤအဆင့်သို့ ရောက်ပါမည်';
+
+  @override
+  String rewardTierRemaining(String points, String tier) {
+    return '$tier အဆင့်သို့ ရောက်ရန် $points မှတ် လိုပါသည်';
+  }
+
+  @override
   String get wallet => 'ပိုက်ဆံအိတ်';
 
   @override

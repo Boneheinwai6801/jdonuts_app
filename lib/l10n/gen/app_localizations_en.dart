@@ -241,7 +241,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platinum => 'Platinum';
 
   @override
-  String get currentTier => 'Current tier';
+  String get currentTier => 'You’re here now';
+
+  @override
+  String get rewardsTitle => 'J’ Donuts Rewards';
+
+  @override
+  String get rewardTotalPoints => 'Total points';
+
+  @override
+  String get rewardTierUpcoming => 'You’ll be here soon';
+
+  @override
+  String rewardTierRemaining(String points, String tier) {
+    return '$points pts remaining to become $tier';
+  }
 
   @override
   String get wallet => 'Wallet';
