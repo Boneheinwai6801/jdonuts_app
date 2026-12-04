@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jdonuts_app/core/database/app_database.dart';
 import 'package:jdonuts_app/core/motion/app_motion.dart';
 import 'package:jdonuts_app/core/network/connectivity_service.dart';
+import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/core/widgets/entrance.dart';
@@ -75,35 +77,49 @@ class MainScaffold extends ConsumerWidget {
 }
 
 class RecordView extends ConsumerWidget {
-  const new({required this.table, required this.builder, super.key});
+  const new({
+    required this.table,
+    required this.builder,
+    this.sliver = false,
+    super.key,
+  });
   final String table;
   final Widget Function(List<Map<String, dynamic>>) builder;
+  final bool sliver;
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(recordsProvider(table))
-      .when(
-        data: builder,
-        loading: () => MediaQuery.disableAnimationsOf(context)
-            ? const LinearProgressIndicator()
-            : Shimmer.fromColors(
-                baseColor: AppColors.disabled,
-                highlightColor: AppColors.surface,
-                period: AppMotion.shimmer,
-                child: Container(
-                  height: AppSpacing.xl * 2,
-                  color: AppColors.surface,
+  Widget build(BuildContext context, WidgetRef ref) {
+    Widget status(Widget child) =>
+        sliver ? SliverToBoxAdapter(child: child) : child;
+    return ref
+        .watch(recordsProvider(table))
+        .when(
+          data: builder,
+          loading: () => status(
+            MediaQuery.disableAnimationsOf(context)
+                ? const LinearProgressIndicator()
+                : Shimmer.fromColors(
+                    baseColor: AppColors.disabled,
+                    highlightColor: AppColors.surface,
+                    period: AppMotion.shimmer,
+                    child: Container(
+                      height: AppSpacing.xl * 2,
+                      color: AppColors.surface,
+                    ),
+                  ),
+          ),
+          error: (_, _) => status(
+            Column(
+              children: [
+                Text(AppLocalizations.of(context).somethingWentWrong),
+                TextButton(
+                  onPressed: () => ref.invalidate(recordsProvider(table)),
+                  child: Text(AppLocalizations.of(context).retry),
                 ),
-              ),
-        error: (_, _) => Column(
-          children: [
-            Text(AppLocalizations.of(context).somethingWentWrong),
-            TextButton(
-              onPressed: () => ref.invalidate(recordsProvider(table)),
-              child: Text(AppLocalizations.of(context).retry),
+              ],
             ),
-          ],
-        ),
-      );
+          ),
+        );
+  }
 }
 
 class HomeScreen extends StatelessWidget {
@@ -205,35 +221,23 @@ class _HomeFeedState extends ConsumerState<_HomeFeed> {
             color: AppColors.homeBackground,
             child: Column(
               children: [
-                for (final entry in [
-                  ('seasonal', l.seasonalHomeTitle),
-                  ('popular', l.popularHomeTitle),
-                  ('order_again', l.orderAgain),
-                  ('promotions', l.seasonalPromotions),
-                ].indexed)
+                for (final (index, section) in CatalogSection.values.indexed)
                   Entrance(
-                    begin: .2 + entry.$1 * .12,
-                    end: (.65 + entry.$1 * .12).clamp(0.0, 1.0),
+                    begin: .2 + index * .12,
+                    end: (.65 + index * .12).clamp(0.0, 1.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SectionHeader(entry.$2.$2, showChevron: true),
+                        SectionHeader(
+                          section.homeTitle(l),
+                          onOpen: () => unawaited(
+                            context.push(AppRoutes.sectionPath(section.id)),
+                          ),
+                        ),
                         RecordView(
                           table: 'products',
                           builder: (products) {
-                            final filtered =
-                                products
-                                    .where(
-                                      (p) => (p['sections'] as List<dynamic>)
-                                          .contains(entry.$2.$1),
-                                    )
-                                    .toList()
-                                  ..sort(
-                                    (a, b) => ((a['sortOrder'] as int?) ?? 1000)
-                                        .compareTo(
-                                          (b['sortOrder'] as int?) ?? 1000,
-                                        ),
-                                  );
+                            final filtered = section.productsFrom(products);
                             if (filtered.isEmpty) {
                               return Padding(
                                 padding: const EdgeInsets.symmetric(
@@ -254,7 +258,7 @@ class _HomeFeedState extends ConsumerState<_HomeFeed> {
                                     const SizedBox(width: AppSpacing.md),
                                 itemBuilder: (context, index) => ProductTile(
                                   product: filtered[index],
-                                  section: entry.$2.$1,
+                                  section: section.id,
                                 ),
                               ),
                             );

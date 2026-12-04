@@ -67,6 +67,8 @@
   "shopsNearYou": "J’Donut shops near you",
   "newLabel": "New",
   "quantity": "Quantity",
+  "increaseQuantity": "Increase quantity",
+  "decreaseQuantity": "Decrease quantity",
   "cartAdded": "Added to cart",
   "noItems": "Nothing here yet",
   "earn": "Earn",
@@ -134,5 +136,14 @@
   "orderOnline": "Order online",
   "seasonalPromotions": "Seasonal, Promotion Products",
   "seasonalHomeTitle": "Seasonal specials💕",
-  "popularHomeTitle": "Popular 🔥"
+  "popularHomeTitle": "Popular 🔥",
+  "seasonalCatalogTitle": "Seasonal specials",
+  "popularCatalogTitle": "Popular",
+  "catalogSearch": "Search",
+  "catalogPrice": "{amount} Ks",
+  "@catalogPrice": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  }
 }

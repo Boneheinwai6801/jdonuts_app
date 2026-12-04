@@ -158,6 +158,12 @@ class AppLocalizationsMy extends AppLocalizations {
   String get quantity => 'အရေအတွက်';
 
   @override
+  String get increaseQuantity => 'အရေအတွက် တိုးရန်';
+
+  @override
+  String get decreaseQuantity => 'အရေအတွက် လျှော့ရန်';
+
+  @override
   String get cartAdded => 'ခြင်းထဲ ထည့်ပြီးပါပြီ';
 
   @override
@@ -265,4 +271,18 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get popularHomeTitle => 'လူကြိုက်များ 🔥';
+
+  @override
+  String get seasonalCatalogTitle => 'ရာသီအထူး';
+
+  @override
+  String get popularCatalogTitle => 'လူကြိုက်များ';
+
+  @override
+  String get catalogSearch => 'ရှာဖွေရန်';
+
+  @override
+  String catalogPrice(String amount) {
+    return '$amount ကျပ်';
+  }
 }

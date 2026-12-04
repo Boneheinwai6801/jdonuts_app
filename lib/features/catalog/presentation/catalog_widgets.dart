@@ -10,6 +10,45 @@ import 'package:material_ui/material_ui.dart';
 
 String money(int value) => '${NumberFormat.decimalPattern().format(value)} MMK';
 
+enum CatalogSection {
+  seasonal('seasonal'),
+  popular('popular'),
+  orderAgain('order_again'),
+  promotions('promotions');
+
+  new(this.id);
+
+  final String id;
+
+  static CatalogSection? fromId(String? id) =>
+      values.where((section) => section.id == id).firstOrNull;
+
+  String homeTitle(AppLocalizations l) => switch (this) {
+    seasonal => l.seasonalHomeTitle,
+    popular => l.popularHomeTitle,
+    orderAgain => l.orderAgain,
+    promotions => l.seasonalPromotions,
+  };
+
+  String pageTitle(AppLocalizations l) => switch (this) {
+    seasonal => l.seasonalCatalogTitle,
+    popular => l.popularCatalogTitle,
+    orderAgain || promotions => homeTitle(l),
+  };
+
+  List<Map<String, dynamic>> productsFrom(
+    List<Map<String, dynamic>> products,
+  ) =>
+      products.where((product) {
+        final sections = product['sections'];
+        return sections is List<dynamic> && sections.contains(id);
+      }).toList()..sort(
+        (a, b) => ((a['sortOrder'] as int?) ?? 1000).compareTo(
+          (b['sortOrder'] as int?) ?? 1000,
+        ),
+      );
+}
+
 class CatalogImage extends StatelessWidget {
   const new({
     required this.record,
@@ -124,38 +163,46 @@ class ProductTile extends StatelessWidget {
 }
 
 class SectionHeader extends StatelessWidget {
-  const new(this.title, {this.showChevron = false, super.key});
+  const new(this.title, {this.onOpen, super.key});
   final String title;
-  final bool showChevron;
+  final VoidCallback? onOpen;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: showChevron
-        ? const EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            AppSpacing.lg,
-            AppSpacing.screenPadding,
-            AppSpacing.md,
-          )
-        : const EdgeInsets.symmetric(vertical: AppSpacing.md),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: showChevron
-                ? AppTypography.sectionTitle
-                : AppTypography.title,
-          ),
-        ),
-        if (showChevron)
-          const ExcludeSemantics(
-            child: CircleAvatar(
-              backgroundColor: AppColors.surface,
-              radius: AppSpacing.md,
-              child: Icon(Icons.chevron_right, color: AppColors.textPrimary),
+  Widget build(BuildContext context) {
+    final onOpen = this.onOpen;
+    final row = Padding(
+      padding: onOpen != null
+          ? const EdgeInsets.fromLTRB(
+              AppSpacing.screenPadding,
+              AppSpacing.lg,
+              AppSpacing.screenPadding,
+              AppSpacing.md,
+            )
+          : const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: onOpen != null
+                  ? AppTypography.sectionTitle
+                  : AppTypography.title,
             ),
           ),
-      ],
-    ),
-  );
+          if (onOpen != null)
+            const ExcludeSemantics(
+              child: CircleAvatar(
+                backgroundColor: AppColors.surface,
+                radius: AppSpacing.md,
+                child: Icon(Icons.chevron_right, color: AppColors.textPrimary),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (onOpen == null) return row;
+    return Semantics(
+      button: true,
+      child: InkWell(onTap: onOpen, child: row),
+    );
+  }
 }

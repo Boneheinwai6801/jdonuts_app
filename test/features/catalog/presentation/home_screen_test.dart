@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:jdonuts_app/core/database/app_database.dart';
 import 'package:jdonuts_app/core/network/connectivity_service.dart';
 import 'package:jdonuts_app/features/catalog/presentation/bottom_navigation.dart';
+import 'package:jdonuts_app/features/catalog/presentation/catalog_section_screen.dart';
+import 'package:jdonuts_app/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jdonuts_app/features/catalog/presentation/home_screen.dart';
 import 'package:jdonuts_app/features/catalog/presentation/product_screen.dart';
 import 'package:jdonuts_app/features/settings/presentation/settings_screen.dart';
@@ -34,6 +36,12 @@ void main() {
         GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
         GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
         GoRoute(
+          path: '/catalog/:section',
+          builder: (_, state) => CatalogSectionScreen(
+            section: CatalogSection.fromId(state.pathParameters['section'])!,
+          ),
+        ),
+        GoRoute(
           path: '/product/:id',
           builder: (_, state) => ProductScreen(
             id: state.pathParameters['id']!,
@@ -63,7 +71,7 @@ void main() {
                 'id': 'banner',
                 'title': 'Fresh treats',
                 'tag': 'Popular',
-                'imageAsset': 'assets/images/monster_black.webp',
+                'imageAsset': 'assets/images/seasonal_banner.webp',
               },
             ]),
           ),
@@ -110,6 +118,41 @@ void main() {
     expect(find.text('Saved member'), findsOneWidget);
     expect(find.text('500 points to next tier'), findsOneWidget);
     expect(find.text('Seasonal specials💕'), findsOneWidget);
+    final seasonalHeader = find.ancestor(
+      of: find.text('Seasonal specials💕'),
+      matching: find.byType(SectionHeader),
+    );
+    final seasonalChevron = find.descendant(
+      of: seasonalHeader,
+      matching: find.byIcon(Icons.chevron_right),
+    );
+    await tester.ensureVisible(seasonalChevron);
+    await tester.pumpAndSettle();
+    await tester.tap(seasonalChevron);
+    await tester.pumpAndSettle();
+    expect(find.text('Seasonal specials'), findsOneWidget);
+    expect(find.text('Monster Black Flake'), findsOneWidget);
+    expect(find.text('Monster Blue Flake'), findsOneWidget);
+    expect(find.text('Popular donut'), findsNothing);
+    expect(find.text('4,500 Ks'), findsNWidgets(2));
+    await tester.enterText(find.byType(TextField), 'bLuE');
+    await tester.pumpAndSettle();
+    expect(find.text('Monster Black Flake'), findsNothing);
+    final blue = find.text('Monster Blue Flake');
+    await tester.ensureVisible(blue);
+    await tester.pumpAndSettle();
+    await tester.tap(blue);
+    await tester.pumpAndSettle();
+    expect(find.text('TEST'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
     final member = find.text('Saved member');
     final seasonal = find.text('Seasonal specials💕');
     final notification = find.byIcon(Icons.notifications_none);
@@ -153,6 +196,23 @@ void main() {
     await tester.scrollUntilVisible(find.text("What's this?"), 120);
     await tester.pumpAndSettle();
     expect(find.text("What's this?"), findsOneWidget);
+    final increase = find.byTooltip('Increase quantity');
+    await tester.ensureVisible(increase);
+    await tester.pumpAndSettle();
+    await tester.tap(increase);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('9,000 MMK', findRichText: true),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Decrease quantity'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.remove))
+          .onPressed,
+      isNull,
+    );
     expect(tester.takeException(), isNull);
     await tester.pageBack();
     await tester.pumpAndSettle();

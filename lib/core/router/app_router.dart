@@ -6,6 +6,8 @@ import 'package:jdonuts_app/features/auth/data/auth_providers.dart';
 import 'package:jdonuts_app/features/auth/presentation/auth_screens.dart';
 import 'package:jdonuts_app/features/auth/presentation/onboarding_screen.dart';
 import 'package:jdonuts_app/features/auth/presentation/welcome_screen.dart';
+import 'package:jdonuts_app/features/catalog/presentation/catalog_section_screen.dart';
+import 'package:jdonuts_app/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jdonuts_app/features/catalog/presentation/home_screen.dart';
 import 'package:jdonuts_app/features/catalog/presentation/product_screen.dart';
 import 'package:jdonuts_app/features/rewards/presentation/rewards_screen.dart';
@@ -24,6 +26,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path == AppRoutes.home ||
           path == AppRoutes.rewards ||
           path == '/settings' ||
+          path.startsWith('/catalog/') ||
           path.startsWith('/product/');
       if (!loggedIn && protected) return AppRoutes.onboarding;
       if (loggedIn && path == AppRoutes.onboarding) {
@@ -67,6 +70,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const RewardsScreen(),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: AppRoutes.catalogSection,
+        redirect: (_, state) =>
+            CatalogSection.fromId(state.pathParameters['section']) == null
+            ? AppRoutes.home
+            : null,
+        builder: (_, state) => CatalogSectionScreen(
+          section: CatalogSection.fromId(state.pathParameters['section'])!,
+        ),
+      ),
       GoRoute(
         path: AppRoutes.product,
         builder: (_, state) => ProductScreen(

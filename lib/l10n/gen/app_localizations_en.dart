@@ -157,6 +157,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quantity => 'Quantity';
 
   @override
+  String get increaseQuantity => 'Increase quantity';
+
+  @override
+  String get decreaseQuantity => 'Decrease quantity';
+
+  @override
   String get cartAdded => 'Added to cart';
 
   @override
@@ -264,4 +270,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get popularHomeTitle => 'Popular 🔥';
+
+  @override
+  String get seasonalCatalogTitle => 'Seasonal specials';
+
+  @override
+  String get popularCatalogTitle => 'Popular';
+
+  @override
+  String get catalogSearch => 'Search';
+
+  @override
+  String catalogPrice(String amount) {
+    return '$amount Ks';
+  }
 }

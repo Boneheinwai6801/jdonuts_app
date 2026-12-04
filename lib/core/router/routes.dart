@@ -7,6 +7,8 @@ abstract final class AppRoutes {
   static const welcome = '/welcome';
   static const home = '/home';
   static const rewards = '/rewards';
+  static const catalogSection = '/catalog/:section';
   static const product = '/product/:id';
+  static String sectionPath(String section) => '/catalog/$section';
   static String productPath(String id) => '/product/$id';
 }

@@ -65,6 +65,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Monster Black Flake').first);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text("What's this?"), 120);
     expect(find.text("What's this?"), findsOneWidget);
   });
 }

@@ -380,6 +380,18 @@ abstract class AppLocalizations {
   /// **'Quantity'**
   String get quantity;
 
+  /// No description provided for @increaseQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase quantity'**
+  String get increaseQuantity;
+
+  /// No description provided for @decreaseQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease quantity'**
+  String get decreaseQuantity;
+
   /// No description provided for @cartAdded.
   ///
   /// In en, this message translates to:
@@ -577,6 +589,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Popular 🔥'**
   String get popularHomeTitle;
+
+  /// No description provided for @seasonalCatalogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seasonal specials'**
+  String get seasonalCatalogTitle;
+
+  /// No description provided for @popularCatalogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get popularCatalogTitle;
+
+  /// No description provided for @catalogSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get catalogSearch;
+
+  /// No description provided for @catalogPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} Ks'**
+  String catalogPrice(String amount);
 }
 
 class _AppLocalizationsDelegate
