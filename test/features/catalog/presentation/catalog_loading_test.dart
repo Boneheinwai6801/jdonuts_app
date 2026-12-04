@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jdonuts_app/core/database/app_database.dart';
+import 'package:jdonuts_app/core/network/connectivity_service.dart';
 import 'package:jdonuts_app/core/widgets/skeleton_loading.dart';
 import 'package:jdonuts_app/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jdonuts_app/features/catalog/presentation/product_screen.dart';
@@ -16,31 +17,38 @@ void main() {
     const url = 'https://example.test/donut.png';
     const asset = 'assets/images/logo.png';
     await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) {
-            // Exercise the image callbacks without performing network I/O.
-            final image = const CatalogImage(
-              record: {'imageUrl': url, 'imageAsset': asset},
-            ).build(context) as Container;
-            final network = image.child! as CachedNetworkImage;
-            expect(network.imageUrl, url);
-            return Column(
-              children: [
-                SizedBox.square(
-                  dimension: 80,
-                  child: network.placeholder!(context, url),
-                ),
-                SizedBox.square(
-                  dimension: 80,
-                  child: network.errorWidget!(context, url, Exception()),
-                ),
-              ],
-            );
-          },
+      ProviderScope(
+        overrides: [onlineProvider.overrideWith((_) => Stream.value(true))],
+        child: MaterialApp(
+          home: Consumer(
+            builder: (context, ref, _) {
+              if (ref.watch(onlineProvider).value != true) {
+                return const SizedBox.shrink();
+              }
+              // Exercise the image callbacks without performing network I/O.
+              final image = const CatalogImage(
+                record: {'imageUrl': url, 'imageAsset': asset},
+              ).build(context, ref) as Container;
+              final network = image.child! as CachedNetworkImage;
+              expect(network.imageUrl, url);
+              return Column(
+                children: [
+                  SizedBox.square(
+                    dimension: 80,
+                    child: network.placeholder!(context, url),
+                  ),
+                  SizedBox.square(
+                    dimension: 80,
+                    child: network.errorWidget!(context, url, Exception()),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
+    await tester.pump();
     expect(find.byType(Shimmer), findsOneWidget);
     expect(find.image(const AssetImage(asset)), findsOneWidget);
   });

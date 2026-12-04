@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jdonuts_app/core/database/app_database.dart';
 import 'package:jdonuts_app/core/motion/app_motion.dart';
+import 'package:jdonuts_app/core/network/connectivity_service.dart';
 import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/core/theme/app_typography.dart';
+import 'package:jdonuts_app/core/widgets/offline_banner.dart';
 import 'package:jdonuts_app/core/widgets/skeleton_loading.dart';
 import 'package:jdonuts_app/features/catalog/presentation/catalog_widgets.dart';
 import 'package:jdonuts_app/features/catalog/presentation/home_screen.dart';
@@ -49,6 +51,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final offline = ref.watch(onlineProvider).value == false;
     final buttonTextStyle = Theme.of(context).textTheme.labelLarge
         ?.merge(AppTypography.button)
         .copyWith(fontSize: 15, letterSpacing: .9);
@@ -69,92 +72,101 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
         foregroundColor: AppColors.textPrimary,
         scrolledUnderElevation: 0,
       ),
-      body: RecordView(
-        table: 'products',
-        loading: const _ProductDetailsLoading(),
-        builder: (products) {
-          final product = products
-              .where((p) => p['id'] == widget.id)
-              .firstOrNull;
-          if (product == null) return Center(child: Text(l.noItems));
-          final price = product['priceMmk'] as int;
-          return SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.screenPadding,
-                      AppSpacing.md,
-                      AppSpacing.screenPadding,
-                      AppSpacing.md,
-                    ),
+      body: Column(
+        children: [
+          if (offline) const OfflineBanner(),
+          Expanded(
+            child: RecordView(
+              table: 'products',
+              loading: const _ProductDetailsLoading(),
+              builder: (products) {
+                final product = products
+                    .where((p) => p['id'] == widget.id)
+                    .firstOrNull;
+                if (product == null) return Center(child: Text(l.noItems));
+                final price = product['priceMmk'] as int;
+                return SafeArea(
+                  top: false,
+                  child: Column(
                     children: [
-                      Stack(
-                        alignment: Alignment.bottomCenter,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 34),
-                            child: _ProductCard(
-                              product: product,
-                              heroTag: widget.heroTag ?? widget.id,
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.screenPadding,
+                            AppSpacing.md,
+                            AppSpacing.screenPadding,
+                            AppSpacing.md,
+                          ),
+                          children: [
+                            Stack(
+                              alignment: Alignment.bottomCenter,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 34),
+                                  child: _ProductCard(
+                                    product: product,
+                                    heroTag: widget.heroTag ?? widget.id,
+                                  ),
+                                ),
+                                _QuantityControl(
+                                  quantity: _quantity,
+                                  onDecrease: _quantity > 1 && !_adding
+                                      ? () => setState(() => _quantity--)
+                                      : null,
+                                  onIncrease: _adding
+                                      ? null
+                                      : () => setState(() => _quantity++),
+                                ),
+                              ],
                             ),
-                          ),
-                          _QuantityControl(
-                            quantity: _quantity,
-                            onDecrease: _quantity > 1 && !_adding
-                                ? () => setState(() => _quantity--)
-                                : null,
-                            onIncrease: _adding
-                                ? null
-                                : () => setState(() => _quantity++),
-                          ),
-                        ],
+                            const SizedBox(height: 36),
+                            _Description(
+                              text: product['description'] as String,
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 36),
-                      _Description(text: product['description'] as String),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.screenPadding,
+                          AppSpacing.xs,
+                          AppSpacing.screenPadding,
+                          AppSpacing.lg,
+                        ),
+                        child: FilledButton(
+                          onPressed: _adding ? null : _addToCart,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _productCyan,
+                            foregroundColor: AppColors.surface,
+                            minimumSize: const Size.fromHeight(54),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.sm,
+                            ),
+                            textStyle: buttonTextStyle,
+                          ),
+                          child: Text.rich(
+                            TextSpan(
+                              text: l.addToCart.toUpperCase(),
+                              children: [
+                                const TextSpan(
+                                  text: '  |  ',
+                                  style: TextStyle(color: Color(0x9EFFFFFF)),
+                                ),
+                                TextSpan(text: money(price * _quantity)),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenPadding,
-                    AppSpacing.xs,
-                    AppSpacing.screenPadding,
-                    AppSpacing.lg,
-                  ),
-                  child: FilledButton(
-                    onPressed: _adding ? null : _addToCart,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _productCyan,
-                      foregroundColor: AppColors.surface,
-                      minimumSize: const Size.fromHeight(54),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.sm,
-                      ),
-                      textStyle: buttonTextStyle,
-                    ),
-                    child: Text.rich(
-                      TextSpan(
-                        text: l.addToCart.toUpperCase(),
-                        children: [
-                          const TextSpan(
-                            text: '  |  ',
-                            style: TextStyle(color: Color(0x9EFFFFFF)),
-                          ),
-                          TextSpan(text: money(price * _quantity)),
-                        ],
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              ],
+                );
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }

@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jdonuts_app/core/database/app_database.dart';
+import 'package:jdonuts_app/core/database/catalog_refresh.dart';
 import 'package:jdonuts_app/core/network/connectivity_service.dart';
 import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:jdonuts_app/core/widgets/entrance.dart';
+import 'package:jdonuts_app/core/widgets/offline_banner.dart';
 import 'package:jdonuts_app/core/widgets/skeleton_loading.dart';
 import 'package:jdonuts_app/features/auth/data/auth_providers.dart';
 import 'package:jdonuts_app/features/catalog/presentation/bottom_navigation.dart';
@@ -17,16 +19,6 @@ import 'package:jdonuts_app/features/catalog/presentation/home_header.dart';
 import 'package:jdonuts_app/features/catalog/presentation/shops_section.dart';
 import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
-
-Future<void> _refreshOnReconnect(AppDatabase db) async {
-  try {
-    await db.seed(refresh: true);
-  } on Exception catch (error, stack) {
-    FlutterError.reportError(
-      FlutterErrorDetails(exception: error, stack: stack),
-    );
-  }
-}
 
 class MainScaffold extends ConsumerWidget {
   const new({
@@ -40,13 +32,7 @@ class MainScaffold extends ConsumerWidget {
   final Color backgroundColor;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
     final offline = ref.watch(onlineProvider).value == false;
-    ref.listen(onlineProvider, (previous, next) {
-      if (previous?.value == false && next.value == true) {
-        unawaited(_refreshOnReconnect(ref.read(databaseProvider)));
-      }
-    });
     return Scaffold(
       extendBody: true,
       backgroundColor: backgroundColor,
@@ -55,17 +41,7 @@ class MainScaffold extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            if (offline)
-              Container(
-                width: double.infinity,
-                color: AppColors.error,
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: Text(
-                  l.offlineBanner,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.surface),
-                ),
-              ),
+            if (offline) const OfflineBanner(),
             Expanded(child: child),
           ],
         ),
@@ -152,8 +128,14 @@ class _HomeFeedState extends ConsumerState<_HomeFeed> {
     final feed = RefreshIndicator(
       edgeOffset: topInset,
       onRefresh: () async {
-        if (ref.read(onlineProvider).value == true) {
-          await ref.read(databaseProvider).seed(refresh: true);
+        if (ref.read(onlineProvider).value != true) return;
+        try {
+          await ref.read(catalogRefreshProvider).refresh();
+        } on Exception {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l.somethingWentWrong)));
+          }
         }
       },
       child: ListView(

@@ -29,7 +29,9 @@ class ConnectivityService {
     }
   }
 
-  Stream<bool> watch() async* {
+  Stream<bool> watch() => _watch().distinct();
+
+  Stream<bool> _watch() async* {
     yield await reachable();
     await for (final _ in connectivity.onConnectivityChanged) {
       yield await reachable();

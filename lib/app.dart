@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jdonuts_app/core/database/catalog_refresh.dart';
+import 'package:jdonuts_app/core/network/connectivity_service.dart';
 import 'package:jdonuts_app/core/router/app_router.dart';
 import 'package:jdonuts_app/core/theme/app_theme.dart';
 import 'package:jdonuts_app/features/settings/data/app_locale.dart';
@@ -12,6 +16,11 @@ class JDonutsApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(onlineProvider, (previous, next) {
+      if (previous?.value == false && next.value == true) {
+        unawaited(_refreshOnReconnect(ref.read(catalogRefreshProvider)));
+      }
+    });
     return MaterialApp.router(
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
       locale: ref.watch(appLocaleProvider).value,
@@ -39,6 +48,16 @@ class JDonutsApp extends ConsumerWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
+    );
+  }
+}
+
+Future<void> _refreshOnReconnect(CatalogRefresh catalog) async {
+  try {
+    await catalog.refresh();
+  } on Exception catch (error, stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(exception: error, stack: stack),
     );
   }
 }

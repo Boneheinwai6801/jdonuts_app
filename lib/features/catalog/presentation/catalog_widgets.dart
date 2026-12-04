@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:jdonuts_app/core/motion/app_motion.dart';
+import 'package:jdonuts_app/core/network/connectivity_service.dart';
 import 'package:jdonuts_app/core/router/routes.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
@@ -51,7 +53,7 @@ enum CatalogSection {
       );
 }
 
-class CatalogImage extends StatelessWidget {
+class CatalogImage extends ConsumerWidget {
   const new({
     required this.record,
     this.height,
@@ -67,8 +69,15 @@ class CatalogImage extends StatelessWidget {
   final Widget? fallback;
 
   @override
-  Widget build(BuildContext context) {
-    final url = Uri.tryParse((record['imageUrl'] as String?)?.trim() ?? '');
+  Widget build(BuildContext context, WidgetRef ref) {
+    final uri = Uri.tryParse((record['imageUrl'] as String?)?.trim() ?? '');
+    final url =
+        uri != null &&
+            (uri.scheme == 'https' || uri.scheme == 'http') &&
+            uri.host.isNotEmpty
+        ? uri.toString()
+        : null;
+    final online = url != null && ref.watch(onlineProvider).value == true;
     final asset =
         record['imageAsset'] as String? ?? record['photoAsset'] as String?;
     final unavailable =
@@ -80,24 +89,24 @@ class CatalogImage extends StatelessWidget {
             color: AppColors.accent,
           ),
         );
+    Widget offlineFallback() => url != null && !online
+        ? _CachedFileImage(url: url, fit: fit, fallback: unavailable)
+        : unavailable;
     Widget localImage() => asset == null || asset.isEmpty
-        ? unavailable
+        ? offlineFallback()
         : Image.asset(
             asset,
             fit: fit,
             width: double.infinity,
             height: height,
-            errorBuilder: (_, _, _) => unavailable,
+            errorBuilder: (_, _, _) => offlineFallback(),
           );
     return Container(
       height: height,
       color: backgroundColor,
-      child:
-          url != null &&
-              (url.scheme == 'https' || url.scheme == 'http') &&
-              url.host.isNotEmpty
+      child: online
           ? CachedNetworkImage(
-              imageUrl: url.toString(),
+              imageUrl: url,
               fit: fit,
               width: double.infinity,
               height: height,
@@ -124,6 +133,53 @@ class CatalogImage extends StatelessWidget {
           : localImage(),
     );
   }
+}
+
+class _CachedFileImage extends StatefulWidget {
+  const new({required this.url, required this.fit, required this.fallback});
+
+  final String url;
+  final BoxFit fit;
+  final Widget fallback;
+
+  @override
+  State<_CachedFileImage> createState() => _CachedFileImageState();
+}
+
+class _CachedFileImageState extends State<_CachedFileImage> {
+  late Future<FileImage?> _image = _readCache(widget.url);
+
+  @override
+  void didUpdateWidget(covariant _CachedFileImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) _image = _readCache(widget.url);
+  }
+
+  Future<FileImage?> _readCache(String url) async {
+    try {
+      final entry = await CachedNetworkImageProvider.defaultCacheManager
+          .getFileFromCache(url);
+      return entry == null ? null : FileImage(entry.file);
+    } on Exception {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<FileImage?>(
+    key: ValueKey(widget.url),
+    future: _image,
+    builder: (context, snapshot) {
+      final image = snapshot.data;
+      if (image == null) return widget.fallback;
+      return Image(
+        image: image,
+        fit: widget.fit,
+        width: double.infinity,
+        errorBuilder: (_, _, _) => widget.fallback,
+      );
+    },
+  );
 }
 
 class ProductTile extends StatelessWidget {
