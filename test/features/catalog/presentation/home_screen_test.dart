@@ -102,7 +102,10 @@ void main() {
       findsWidgets,
     );
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Monster Black Flake').first);
+    final productName = find.text('Monster Black Flake').first;
+    await Scrollable.ensureVisible(tester.element(productName), alignment: .35);
+    await tester.pumpAndSettle();
+    await tester.tap(productName);
     await tester.pumpAndSettle();
     expect(find.text('TEST'), findsOneWidget);
     await tester.drag(find.byType(ListView).first, const Offset(0, -260));
@@ -111,7 +114,11 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -1200));
+    await tester.scrollUntilVisible(
+      find.text('Shop A'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Shop A'), findsOneWidget);
     expect(tester.takeException(), isNull);

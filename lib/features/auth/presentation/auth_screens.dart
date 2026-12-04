@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jdonuts_app/core/result/failure.dart';
@@ -12,6 +14,7 @@ import 'package:jdonuts_app/core/widgets/app_controls.dart';
 import 'package:jdonuts_app/features/auth/data/auth_providers.dart';
 import 'package:jdonuts_app/features/auth/domain/validators/dob_validator.dart';
 import 'package:jdonuts_app/features/auth/domain/validators/name_validator.dart';
+import 'package:jdonuts_app/features/auth/domain/validators/otp_validator.dart';
 import 'package:jdonuts_app/features/auth/domain/validators/phone_validator.dart';
 import 'package:jdonuts_app/features/auth/presentation/registration_state.dart';
 import 'package:jdonuts_app/l10n/gen/app_localizations.dart';
@@ -81,7 +84,105 @@ class _AuthStepScreenState extends ConsumerState<AuthStepScreen> {
     super.dispose();
   }
 
+  Future<void> resendOtp() async {
+    if (busy) return;
+    setState(() => busy = true);
+    final result = await ref
+        .read(authRepositoryProvider)
+        .sendOtp(ref.read(registrationProvider).phone);
+    if (!mounted) return;
+    final l = AppLocalizations.of(context);
+    setState(() {
+      busy = false;
+      error = result.isSuccess ? null : l.somethingWentWrong;
+      if (result.isSuccess) {
+        a.clear();
+        startTimer();
+      }
+    });
+  }
+
+  Future<void> pickDateOfBirth() async {
+    FocusScope.of(context).unfocus();
+    final l = AppLocalizations.of(context);
+    final today = DateUtils.dateOnly(DateTime.now());
+    final year = int.tryParse(c.text);
+    final month = int.tryParse(a.text);
+    final day = int.tryParse(b.text);
+    final firstDate = DateTime(earliestYear);
+    final existingDate = year != null && month != null && day != null
+        ? DateTime(year, month, day)
+        : null;
+    final eligibleYear = today.year - minimumAgeYears;
+    final eligibleDay = today.day.clamp(
+      1,
+      DateUtils.getDaysInMonth(eligibleYear, today.month),
+    );
+    final initialDate =
+        existingDate != null &&
+            existingDate.year == year &&
+            existingDate.month == month &&
+            existingDate.day == day &&
+            !existingDate.isBefore(firstDate) &&
+            !existingDate.isAfter(today)
+        ? existingDate
+        : DateTime(eligibleYear, today.month, eligibleDay);
+    var selectedDate = initialDate;
+    final picked = await showModalBottomSheet<DateTime>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l.dobTitle,
+                style: AppTypography.title,
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(
+                height: (MediaQuery.sizeOf(sheetContext).height * .45).clamp(
+                  0.0,
+                  216.0,
+                ),
+                child: CupertinoDatePicker(
+                  mode: CupertinoDatePickerMode.date,
+                  initialDateTime: initialDate,
+                  minimumDate: firstDate,
+                  maximumDate: today,
+                  minimumYear: earliestYear,
+                  maximumYear: today.year,
+                  onDateTimeChanged: (date) => selectedDate = date,
+                ),
+              ),
+              PrimaryButton(
+                label: MaterialLocalizations.of(sheetContext).okButtonLabel,
+                onPressed: () => Navigator.pop(sheetContext, selectedDate),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || picked == null) return;
+    final data = ref.read(registrationProvider);
+    setState(() {
+      data
+        ..month = '${picked.month}'
+        ..day = '${picked.day}'
+        ..year = '${picked.year}';
+      a.text = data.month;
+      b.text = data.day;
+      c.text = data.year;
+      error = null;
+    });
+  }
+
   Future<void> submit() async {
+    if (busy) return;
     final l = AppLocalizations.of(context);
     final data = ref.read(registrationProvider);
     final repo = ref.read(authRepositoryProvider);
@@ -115,6 +216,8 @@ class _AuthStepScreenState extends ConsumerState<AuthStepScreen> {
       }
     } else if (widget.step == 2) {
       final result = await repo.verifyOtp(phoneE164: data.phone, code: a.text);
+      if (!mounted || ModalRoute.isCurrentOf(context) != true) return;
+      a.clear();
       if (result is Err<void>) {
         final failure = result.failure;
         error =
@@ -122,15 +225,16 @@ class _AuthStepScreenState extends ConsumerState<AuthStepScreen> {
                 failure.reason == AuthFailureReason.otpLocked
             ? l.otpLocked
             : l.otpInvalid;
-        a.clear();
       } else if (data.login) {
+        FocusScope.of(context).unfocus();
         final login = await ref.read(sessionProvider).logIn(data.phone);
         if (mounted && login.isSuccess) {
           context.go(AppRoutes.home);
         } else {
           error = l.somethingWentWrong;
         }
-      } else if (mounted) {
+      } else {
+        FocusScope.of(context).unfocus();
         await context.push(AppRoutes.name);
       }
     } else if (widget.step == 3) {
@@ -210,8 +314,14 @@ class _AuthStepScreenState extends ConsumerState<AuthStepScreen> {
     final valid = widget.step == 1
         ? validatePhone(a.text).isSuccess
         : !(widget.step == 4) || dateResult!.isSuccess;
+    final continueButton = PrimaryButton(
+      label: l.continueLabel,
+      loading: busy,
+      onPressed: valid && !busy ? submit : null,
+    );
     return RegistrationScaffold(
       progress: widget.step / 4,
+      footer: widget.step == 2 ? null : continueButton,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -232,26 +342,22 @@ class _AuthStepScreenState extends ConsumerState<AuthStepScreen> {
               controller: a,
               label: l.codeLabel,
               error: error,
-              onChanged: (_) => setState(() {}),
+              readOnly: busy,
+              onChanged: (code) {
+                if (validateOtpFormat(code).isSuccess) {
+                  unawaited(submit());
+                } else {
+                  setState(() {});
+                }
+              },
             ),
+            if (busy)
+              const Padding(
+                padding: EdgeInsets.only(top: AppSpacing.md),
+                child: LinearProgressIndicator(),
+              ),
             TextButton(
-              onPressed: remaining == 0
-                  ? () async {
-                      final result = await ref
-                          .read(authRepositoryProvider)
-                          .sendOtp(ref.read(registrationProvider).phone);
-                      if (mounted) {
-                        setState(() {
-                          if (result.isSuccess) {
-                            error = null;
-                            startTimer();
-                          } else {
-                            error = l.somethingWentWrong;
-                          }
-                        });
-                      }
-                    }
-                  : null,
+              onPressed: remaining == 0 && !busy ? resendOtp : null,
               child: Text(
                 remaining == 0
                     ? l.resend
@@ -267,29 +373,19 @@ class _AuthStepScreenState extends ConsumerState<AuthStepScreen> {
             AppTextField(controller: b, label: l.lastName),
           ],
           if (widget.step == 4) ...[
-            AppTextField(
-              controller: a,
-              label: l.month,
-              keyboardType: TextInputType.number,
-              onChanged: (value) =>
-                  setState(() => ref.read(registrationProvider).month = value),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AppTextField(
-              controller: b,
-              label: l.day,
-              keyboardType: TextInputType.number,
-              onChanged: (value) =>
-                  setState(() => ref.read(registrationProvider).day = value),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AppTextField(
-              controller: c,
-              label: l.year,
-              keyboardType: TextInputType.number,
-              onChanged: (value) =>
-                  setState(() => ref.read(registrationProvider).year = value),
-            ),
+            for (final (controller, label) in [
+              (a, l.month),
+              (b, l.day),
+              (c, l.year),
+            ]) ...[
+              AppTextField(
+                controller: controller,
+                label: label,
+                readOnly: true,
+                onTap: busy ? null : pickDateOfBirth,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             if (error != null || dateError != null)
               Text(
                 error ?? dateError!,
@@ -304,12 +400,6 @@ class _AuthStepScreenState extends ConsumerState<AuthStepScreen> {
               }),
               child: Text(l.registerLink),
             ),
-          const SizedBox(height: AppSpacing.xl),
-          PrimaryButton(
-            label: l.continueLabel,
-            loading: busy,
-            onPressed: valid && !busy ? submit : null,
-          ),
         ],
       ),
     );

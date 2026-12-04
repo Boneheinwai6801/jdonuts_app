@@ -1,5 +1,4 @@
 import 'package:jdonuts_app/core/motion/app_motion.dart';
-import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,56 +27,5 @@ class Entrance extends StatelessWidget {
       );
     },
     child: child,
-  );
-}
-
-class BrandLogo extends StatelessWidget {
-  const new({this.size = AppSpacing.xl * 5, super.key});
-  final double size;
-  @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/images/logo.png',
-    width: size,
-    height: size,
-    fit: BoxFit.contain,
-    excludeFromSemantics: true,
-  );
-}
-
-class BrandArtwork extends StatelessWidget {
-  const new({super.key});
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: AppSpacing.xl * 6,
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        const Positioned(
-          left: 0,
-          top: 0,
-          child: Entrance(end: .55, child: BrandLogo(size: AppSpacing.xl * 2)),
-        ),
-        const Positioned(
-          right: 0,
-          bottom: 0,
-          child: Entrance(
-            begin: .12,
-            end: .7,
-            child: BrandLogo(size: AppSpacing.xl * 2),
-          ),
-        ),
-        Entrance(
-          begin: .06,
-          end: .65,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-            ),
-            child: const BrandLogo(),
-          ),
-        ),
-      ],
-    ),
   );
 }

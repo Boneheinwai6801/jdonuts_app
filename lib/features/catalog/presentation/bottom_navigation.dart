@@ -18,7 +18,7 @@ class _NavigationMemory {
 }
 
 class BottomNavigation extends ConsumerWidget {
-  const BottomNavigation({required this.index, super.key});
+  const new({required this.index, super.key});
   final int index;
 
   /// The selected item takes this many "units" of width, others take 1.

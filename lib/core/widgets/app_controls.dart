@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:jdonuts_app/core/motion/app_motion.dart';
 import 'package:jdonuts_app/core/theme/app_colors.dart';
 import 'package:jdonuts_app/core/theme/app_spacing.dart';
+import 'package:jdonuts_app/features/auth/domain/validators/otp_validator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PrimaryButton extends StatefulWidget {
@@ -67,6 +68,8 @@ class AppTextField extends StatelessWidget {
     this.autofillHints,
     this.formatters,
     this.focusNode,
+    this.readOnly = false,
+    this.onTap,
     super.key,
   });
   final TextEditingController controller;
@@ -78,10 +81,16 @@ class AppTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final List<TextInputFormatter>? formatters;
   final FocusNode? focusNode;
+  final bool readOnly;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) => TextField(
     controller: controller,
     focusNode: focusNode,
+    readOnly: readOnly,
+    showCursor: readOnly ? false : null,
+    enableInteractiveSelection: !readOnly,
+    onTap: onTap,
     keyboardType: keyboardType,
     onChanged: onChanged,
     onEditingComplete: onEditingComplete,
@@ -123,6 +132,7 @@ class ProgressRing extends StatelessWidget {
                 key: const ValueKey('progress'),
                 value: value,
                 color: AppColors.accent,
+                strokeWidth: 6,
               ),
       ),
     ),
@@ -130,35 +140,70 @@ class ProgressRing extends StatelessWidget {
 }
 
 class RegistrationScaffold extends StatelessWidget {
-  const new({required this.progress, required this.child, super.key});
+  const new({
+    required this.progress,
+    required this.child,
+    this.footer,
+    super.key,
+  });
   final double progress;
   final Widget child;
+  final Widget? footer;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Container(
-      decoration: const BoxDecoration(
-        gradient: AppColors.registrationBackground,
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenPadding),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  BackButton(onPressed: () => Navigator.of(context).maybePop()),
-                  ProgressRing(progress: progress),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Expanded(child: SingleChildScrollView(child: child)),
-            ],
+  Widget build(BuildContext context) {
+    final footer = this.footer;
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.registrationBackground,
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    BackButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    ProgressRing(progress: progress),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Expanded(
+                  child: footer == null
+                      ? SingleChildScrollView(child: child)
+                      : CustomScrollView(
+                          slivers: [
+                            SliverFillRemaining(
+                              hasScrollBody: false,
+                              child: Column(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  child,
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: AppSpacing.xl,
+                                    ),
+                                    child: footer,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class OtpInput extends StatefulWidget {
@@ -167,12 +212,14 @@ class OtpInput extends StatefulWidget {
     required this.label,
     required this.onChanged,
     this.error,
+    this.readOnly = false,
     super.key,
   });
   final TextEditingController controller;
   final String label;
   final ValueChanged<String> onChanged;
   final String? error;
+  final bool readOnly;
   @override
   State<OtpInput> createState() => _OtpInputState();
 }
@@ -227,7 +274,7 @@ class _OtpInputState extends State<OtpInput>
             children: [
               Row(
                 children: [
-                  for (var index = 0; index < 6; index++)
+                  for (var index = 0; index < otpLength; index++)
                     Expanded(
                       child: Container(
                         height: AppSpacing.buttonHeight,
@@ -257,10 +304,11 @@ class _OtpInputState extends State<OtpInput>
               TextField(
                 controller: controller,
                 keyboardType: TextInputType.number,
+                readOnly: widget.readOnly,
                 autofillHints: const [AutofillHints.oneTimeCode],
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(6),
+                  LengthLimitingTextInputFormatter(otpLength),
                 ],
                 onChanged: widget.onChanged,
                 style: const TextStyle(color: Colors.transparent),

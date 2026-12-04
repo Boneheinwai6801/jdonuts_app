@@ -125,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @logIn.
   ///
   /// In en, this message translates to:
-  /// **'Log in'**
+  /// **'Log In'**
   String get logIn;
 
   /// No description provided for @continueLabel.
@@ -137,8 +137,8 @@ abstract class AppLocalizations {
   /// No description provided for @termsNotice.
   ///
   /// In en, this message translates to:
-  /// **'By continuing, you acknowledge that you have read and agree to our Terms of Use and Privacy Policy.'**
-  String get termsNotice;
+  /// **'By continuing, you acknowledge that you have read and agree to our {termsOfUse} and {privacyPolicy}.'**
+  String termsNotice(String termsOfUse, String privacyPolicy);
 
   /// No description provided for @phoneTitle.
   ///
@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to the world of J\'donuts'**
+  /// **'Welcome to the world of J’Donuts'**
   String get welcomeTitle;
 
   /// No description provided for @letsExplore.

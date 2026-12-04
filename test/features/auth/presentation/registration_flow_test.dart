@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jdonuts_app/app.dart';
@@ -23,7 +24,8 @@ class TestStore implements SessionStore {
 
 void main() {
   testWidgets('phone validation and OTP failure are shown', (tester) async {
-    final repository = FakeAuthRepository(TestStore(), delay: Duration.zero);
+    final store = TestStore();
+    final repository = FakeAuthRepository(store, delay: Duration.zero);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [authRepositoryProvider.overrideWithValue(repository)],
@@ -32,52 +34,93 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.image(const AssetImage('assets/images/logo.png')),
-      findsWidgets,
+      find.image(const AssetImage('assets/images/image.png')),
+      findsOneWidget,
     );
-    await tester.tap(find.text("Let's get started"));
+    expect(find.byTooltip('Google'), findsOneWidget);
+    expect(find.byTooltip('Facebook'), findsOneWidget);
+    await tester.tap(find.text("LET'S GET STARTED"));
     await tester.pumpAndSettle();
     expect(find.text('Enter your phone number'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '123');
-    final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Continue'),
+    final continueButton = find.widgetWithText(FilledButton, 'Continue');
+    final screenBottom = tester.getBottomLeft(find.byType(Scaffold)).dy;
+    final buttonBottom = tester.getBottomLeft(continueButton).dy;
+    expect(screenBottom - buttonBottom, 24);
+    expect(
+      tester
+          .widget<CircularProgressIndicator>(
+            find.byType(CircularProgressIndicator),
+          )
+          .strokeWidth,
+      6,
     );
+
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 240 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(continueButton).dy, buttonBottom - 240);
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '123');
+    final button = tester.widget<FilledButton>(continueButton);
     expect(button.onPressed, isNull);
     await tester.enterText(find.byType(TextField), '0912345678');
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
     expect(find.text('Verify your number'), findsOneWidget);
+    expect(continueButton, findsNothing);
+    await tester.enterText(find.byType(TextField), '00000');
+    await tester.pumpAndSettle();
+    expect(find.text('Wrong code. Try again.'), findsNothing);
     await tester.enterText(find.byType(TextField), '000000');
-    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
     expect(find.text('Wrong code. Try again.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '123456');
-    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
     expect(find.text("What's your name?"), findsOneWidget);
+    expect(tester.getBottomLeft(continueButton).dy, buttonBottom);
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
     expect(find.text('First name is required'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Hania');
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(0), '2');
-    await tester.enterText(find.byType(TextField).at(1), '30');
-    await tester.enterText(find.byType(TextField).at(2), '2000');
-    await tester.pump();
-    expect(find.text('Enter a real date'), findsOneWidget);
-    expect(
-      tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'))
-          .onPressed,
-      isNull,
-    );
-    await tester.enterText(find.byType(TextField).at(1), '20');
-    await tester.pump();
+    final fields = find.byType(TextField);
+    final picker = find.byType(CupertinoDatePicker);
+    expect(tester.getBottomLeft(continueButton).dy, buttonBottom);
+    expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
+    for (var index = 0; index < 3; index++) {
+      await tester.tap(fields.at(index));
+      await tester.pumpAndSettle();
+      expect(picker, findsOneWidget);
+      if (index < 2) {
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(tester.widget<TextField>(fields.first).controller!.text, isEmpty);
+    tester
+        .widget<CupertinoDatePicker>(picker)
+        .onDateTimeChanged(DateTime(2000, 2, 29));
+    await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(fields.at(0)).controller!.text, '2');
+    expect(tester.widget<TextField>(fields.at(1)).controller!.text, '29');
+    expect(tester.widget<TextField>(fields.at(2)).controller!.text, '2000');
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
-    expect(find.text("Welcome to the world of J'donuts"), findsOneWidget);
+    expect(find.text('Welcome to the world of J’Donuts'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/images/image copy.png')),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(FilledButton, "LET'S EXPLORE"), findsOneWidget);
+    expect(store.data['users'], contains('2000-02-29'));
   });
   testWidgets('unknown login offers registration', (tester) async {
     final repository = FakeAuthRepository(TestStore(), delay: Duration.zero);
@@ -88,7 +131,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Already have an account? Log in'));
+    await tester.tap(
+      find.text('Already have an account? Log In', findRichText: true),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '0912345678');
     await tester.pump();

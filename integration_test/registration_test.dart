@@ -37,26 +37,25 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text("Let's get started"));
+    await tester.tap(find.text("LET'S GET STARTED"));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '0912345678');
     await tester.pump();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '123456');
-    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Hania');
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(0), '1');
-    await tester.enterText(find.byType(TextField).at(1), '1');
-    await tester.enterText(find.byType(TextField).at(2), '2000');
-    await tester.pump();
+    await tester.tap(find.byType(TextField).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text("Welcome to the world of J'donuts"), findsOneWidget);
-    await tester.tap(find.text("Let's explore"));
+    expect(find.text('Welcome to the world of J’Donuts'), findsOneWidget);
+    await tester.tap(find.text("LET'S EXPLORE"));
     for (var attempt = 0; attempt < 100; attempt++) {
       await tester.pump(const Duration(milliseconds: 200));
       if (find.text('Monster Black Flake').evaluate().isNotEmpty) break;

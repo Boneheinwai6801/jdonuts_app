@@ -4,9 +4,15 @@
   "onboardingTitle": "Round food for every mood",
   "letsGetStarted": "Let's get started",
   "alreadyHaveAccount": "Already have an account?",
-  "logIn": "Log in",
+  "logIn": "Log In",
   "continueLabel": "Continue",
-  "termsNotice": "By continuing, you acknowledge that you have read and agree to our Terms of Use and Privacy Policy.",
+  "termsNotice": "By continuing, you acknowledge that you have read and agree to our {termsOfUse} and {privacyPolicy}.",
+  "@termsNotice": {
+    "placeholders": {
+      "termsOfUse": {"type": "String"},
+      "privacyPolicy": {"type": "String"}
+    }
+  },
   "phoneTitle": "Enter your phone number",
   "phoneInvalid": "Enter a valid Myanmar phone number",
   "phoneNotRegistered": "This number is not registered.",
@@ -30,7 +36,7 @@
       }
     }
   },
-  "welcomeTitle": "Welcome to the world of J'donuts",
+  "welcomeTitle": "Welcome to the world of J’Donuts",
   "letsExplore": "Let's explore",
   "offlineBanner": "You're offline. Showing saved data.",
   "addToCart": "Add to cart",

@@ -22,14 +22,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alreadyHaveAccount => 'Already have an account?';
 
   @override
-  String get logIn => 'Log in';
+  String get logIn => 'Log In';
 
   @override
   String get continueLabel => 'Continue';
 
   @override
-  String get termsNotice =>
-      'By continuing, you acknowledge that you have read and agree to our Terms of Use and Privacy Policy.';
+  String termsNotice(String termsOfUse, String privacyPolicy) {
+    return 'By continuing, you acknowledge that you have read and agree to our $termsOfUse and $privacyPolicy.';
+  }
 
   @override
   String get phoneTitle => 'Enter your phone number';
@@ -82,7 +83,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get welcomeTitle => 'Welcome to the world of J\'donuts';
+  String get welcomeTitle => 'Welcome to the world of J’Donuts';
 
   @override
   String get letsExplore => 'Let\'s explore';

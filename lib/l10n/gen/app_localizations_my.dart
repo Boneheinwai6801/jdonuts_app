@@ -28,8 +28,9 @@ class AppLocalizationsMy extends AppLocalizations {
   String get continueLabel => 'ဆက်လုပ်ရန်';
 
   @override
-  String get termsNotice =>
-      'By continuing, you acknowledge that you have read and agree to our Terms of Use and Privacy Policy.';
+  String termsNotice(String termsOfUse, String privacyPolicy) {
+    return 'ဆက်လက်လုပ်ဆောင်ခြင်းဖြင့် ကျွန်ုပ်တို့၏ $termsOfUse နှင့် $privacyPolicy ကို ဖတ်ရှုပြီး သဘောတူကြောင်း အတည်ပြုပါသည်။';
+  }
 
   @override
   String get phoneTitle => 'ဖုန်းနံပါတ် ထည့်ပါ';
